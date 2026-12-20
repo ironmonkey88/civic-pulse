@@ -83,3 +83,17 @@ report ("our particular view on it"), and every ward councilor and Main Streets 
   so his list acts as the holdout set. Then tune and stay automated.
 - Each new source (assessor, Places, Street View, LoopNet) gets its own `yb-` order under the standard process, and
   its raw files go to S3 as in yb-council.
+
+## 2026-12-20-kmap [OPEN] Knowledge production map under /admin (Gordon only)
+Gordon, by voice, 2026-12-20: "build my own version [of the Knowledge Production Map] for Civic Pulse ... under an admin
+space. It doesn't have to be totally public." He also said it has to be "structurally sound": a table of pairs of data
+sources and knowledge products, and the map is drawn from those pairs.
+- Built and committed: `portal/admin/knowledge-map/` holds `sources.csv` (24), `products.csv` (13) and `pairs.csv`
+  (48, source_id/product_id/role primary|context). `index.html` draws the map from the three CSVs. Keys checked: no
+  orphans, no duplicates, every pair resolves.
+- **To do on the box:** deploy the folder to `/var/www/somerville/admin/knowledge-map/`. The `/admin` location is
+  already Tailnet-only. Check `/admin/knowledge-map/` renders, then add it to the deploy step so it stays in sync.
+- **Next, structural:** load the three CSVs as dbt seeds into `admin` (`dim_data_source`, `dim_knowledge_product`,
+  `bridge_source_product`) with relationship and unique tests, so the map is generated from the warehouse and the
+  statuses come from real pipeline state (loaded/fresh) rather than hand-typed values.
+- Each knowledge product has a Work card (project-somerville-civic-analytics) that points back here.

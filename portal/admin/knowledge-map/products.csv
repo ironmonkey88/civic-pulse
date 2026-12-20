@@ -1,0 +1,14 @@
+product_id,name,audience,status,notes
+kp_permit_brief,Small Permit Wait brief,Ben Wheeler,built,Waits went from 7 to 15 business days
+kp_wheelhouse,Wheelhouse,Ben Wheeler,built,v0.2 open
+kp_councilor,Councilor view (one per councilor),Councilors,ordered,Jesse Clingan first; Tub-style template
+kp_mayor,Mayor view,Mayor's office,idea,
+kp_311,311 view,Residents and staff,idea,
+kp_resident_email,Ward email for residents,Residents (Ivan first),idea,Email first; most residents get news by email
+kp_promises,Promise tracker,Residents and councilors,idea,Commitments vs stated priorities; every line cites its source
+kp_budget,Budget explorer,Finance committee and residents,ordered,
+kp_vacancy,Vacant storefronts report,Councilors and Main Streets,ordered,Commercial only; blind test against Gordon's list
+kp_commercial,Commercial property viewer,Councilors and businesses,idea,Every storefront and what is in it
+kp_gap,Gap map,Businesses and residents,idea,"This block could use a pharmacy, plus nearby empty storefronts"
+kp_access,Access micro-index,Planners and councilors,idea,Real travel times by block group
+kp_kickstarter,Neighborhood Kickstarter,Residents and businesses,later,Pre-paid demand for a wanted business

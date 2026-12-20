@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Civic Pulse knowledge production map</title>
+<style>
+:root{--ink:#14213d;--mut:#5c6b80;--line:#d6dce5;--bg:#f7f8fa;--card:#fff;--hi:#1c458f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:24px 28px 8px}
+h1{margin:0 0 6px;font-size:26px}
+header p{margin:0;color:var(--mut);max-width:70em}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+#wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);gap:0 40px;padding:16px 28px 40px}
+#lines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.col h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px}
+.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px;cursor:pointer}
+.item b{display:block;font-weight:600}
+.item small{color:var(--mut)}
+.item.dim{opacity:.25}
+.item.on{border-color:var(--hi);box-shadow:0 0 0 2px var(--hi)}
+.stages{display:flex;flex-direction:column;gap:10px;padding-top:28px}
+.stage{background:#eaf0fa;border-radius:10px;padding:10px 12px;font-size:13px}
+.stage b{display:block;font-size:14px}
+.badge{float:right;font-size:11px;padding:1px 7px;border-radius:999px;color:#fff;margin-left:6px}
+table{border-collapse:collapse;margin:0 28px 40px;background:#fff;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#eef1f5}
+@media(max-width:900px){#wrap{grid-template-columns:1fr}#lines{display:none}.stages{padding-top:0}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Civic Pulse knowledge production map</h1>
+ <p>Data sources on the left, knowledge products on the right, joined by the pairs table. Click any source or product to see what it feeds or depends on. Everything here comes from three CSVs next to this page (sources, products, pairs), so edit those, not the page.</p>
+ <div class="legend" id="legend"></div>
+</header>
+<div id="wrap">
+ <svg id="lines"></svg>
+ <div class="col" id="srcCol"><h2>Data sources</h2></div>
+ <div class="col"><h2>Pipeline</h2><div class="stages">
+  <div class="stage"><b>Capture</b>dlt pulls; every original file kept in S3</div>
+  <div class="stage"><b>Curate</b>bronze → silver → gold, with tests (Yu Bei checklist)</div>
+  <div class="stage"><b>Meaning</b>semantic layer + civic ontology: councilor, ward, issue, promise, vote, storefront</div>
+  <div class="stage"><b>Consume</b>pages, emails, maps, MCP</div>
+ </div></div>
+ <div class="col" id="kpCol"><h2>Knowledge products</h2></div>
+</div>
+<table id="pairs"></table>
+<script>
+const STATUS={loaded:'#2e7d32',built:'#2e7d32',ordered:'#1c458f',blocked:'#c5122f',idea:'#8a94a6',later:'#b8c0cc'};
+function csv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}const h=rows.shift();return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]||''])))}
+const get=n=>fetch(n).then(r=>r.text()).then(csv);
+Promise.all([get('sources.csv'),get('products.csv'),get('pairs.csv')]).then(([S,P,E])=>{
+ const legend=document.getElementById('legend');
+ Object.entries(STATUS).forEach(([k,v])=>legend.insertAdjacentHTML('beforeend',`<span><i class="dot" style="background:${v}"></i>${k}</span>`));
+ const el=(r,id,col,sub)=>{const d=document.createElement('div');d.className='item';d.dataset.id=r[id];d.innerHTML=`<span class="badge" style="background:${STATUS[r.status]||'#8a94a6'}">${r.status}</span><b></b><small></small>`;d.querySelector('b').textContent=r.name;d.querySelector('small').textContent=sub;col.appendChild(d);return d};
+ const srcCol=document.getElementById('srcCol'),kpCol=document.getElementById('kpCol');
+ const nodes={};
+ S.forEach(r=>nodes[r.source_id]=el(r,'source_id',srcCol,r.owner));
+ P.forEach(r=>nodes[r.product_id]=el(r,'product_id',kpCol,r.audience));
+ const svg=document.getElementById('lines'),wrap=document.getElementById('wrap');
+ function draw(sel){
+  svg.innerHTML='';const W=wrap.getBoundingClientRect();svg.setAttribute('width',W.width);svg.setAttribute('height',W.height);
+  E.forEach(e=>{const a=nodes[e.source_id],b=nodes[e.product_id];if(!a||!b)return;
+   const on=!sel||sel===e.source_id||sel===e.product_id;
+   const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
+   const x1=A.right-W.left,y1=A.top+A.height/2-W.top,x2=B.left-W.left,y2=B.top+B.height/2-W.top,m=(x1+x2)/2;
+   const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+   p.setAttribute('d',`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`);
+   p.setAttribute('fill','none');p.setAttribute('stroke',on&&sel?'#1c458f':'#9aa6b8');
+   p.setAttribute('stroke-width',on&&sel?2:1);p.setAttribute('stroke-opacity',on?(sel?0.9:0.35):0.05);
+   if(e.role==='context')p.setAttribute('stroke-dasharray','4 4');svg.appendChild(p)});
+ }
+ let sel=null;
+ Object.entries(nodes).forEach(([id,n])=>n.addEventListener('click',()=>{sel=sel===id?null:id;
+  const linked=new Set([id]);E.forEach(e=>{if(e.source_id===id)linked.add(e.product_id);if(e.product_id===id)linked.add(e.source_id)});
+  Object.entries(nodes).forEach(([k,m])=>{m.classList.toggle('dim',!!sel&&!linked.has(k));m.classList.toggle('on',sel===k)});draw(sel)}));
+ draw(null);addEventListener('resize',()=>draw(sel));
+ const sName=Object.fromEntries(S.map(r=>[r.source_id,r.name])),pName=Object.fromEntries(P.map(r=>[r.product_id,r.name]));
+ const t=document.getElementById('pairs');t.innerHTML='<tr><th>Data source</th><th>Knowledge product</th><th>Role</th></tr>';
+ E.forEach(e=>{const tr=t.insertRow();[sName[e.source_id],pName[e.product_id],e.role].forEach(v=>tr.insertCell().textContent=v)});
+});
+</script>
+</body>
+</html>

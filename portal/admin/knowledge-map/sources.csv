@@ -1,0 +1,25 @@
+source_id,name,owner,kind,status,notes
+src_311,311 service requests,City of Somerville (SODA),open data,loaded,Daily; ward and block
+src_crime,Crime incidents,City of Somerville (SODA),open data,loaded,Monthly
+src_citations,Traffic citations,City of Somerville (SODA),open data,loaded,Monthly
+src_permits,Permits and licenses,City of Somerville (SODA),open data,blocked,Live dataset nneb-s3f7 (order yb-permits)
+src_glance,Somerville at a glance,City of Somerville,open data,loaded,
+src_survey,Happiness survey,City of Somerville,open data,loaded,
+src_legistar,Legistar (matters sponsors votes minutes),City Clerk,public record,ordered,Public API (yb-council)
+src_granicus,Council meeting video,Granicus / City TV,public record,ordered,Captions to check
+src_newsletters,Councilor newsletters,Each councilor,publications,ordered,Ben Wheeler; Jon Link; Ninja finding the rest
+src_budget,City budget book,City of Somerville,publication,ordered,Turn into tables
+src_citynews,City news and newsletters,City of Somerville,publication,idea,
+src_assessor,Assessor property records,City Assessor,public record,idea,Land-use codes; commercial parcels
+src_places,Google Places,Google,commercial API,idea,Open / permanently closed
+src_streetview,Street View images,Google,commercial API,idea,Vision model checks storefronts
+src_loopnet,Commercial for-lease listings,LoopNet,listings,idea,
+src_acs,Census ACS (block group),US Census,federal data,idea,Income; language; wide margins
+src_decennial,Census decennial (block),US Census,federal data,idea,Basic counts
+src_gtfs,MBTA GTFS schedule,MBTA,open data,idea,Travel times
+src_osm,OpenStreetMap street network,OpenStreetMap,open data,idea,Walk network
+src_epa,EPA National Walkability Index,EPA,federal data,idea,Baseline score
+src_mapc,MAPC DataCommon,MAPC,regional data,idea,
+src_dese,School-by-school data,MA DESE,state data,idea,
+src_ocpf,Campaign finance,OCPF,state data,idea,Per councilor
+src_writers,Public resident writing,Reddit / Bluesky / Substack / Medium,publications,ordered,Ninja ranks 10-20 writers
