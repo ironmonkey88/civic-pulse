@@ -12,4 +12,4 @@ kp_commercial,Commercial property viewer,Councilors and businesses,idea,Every st
 kp_gap,Gap map,Businesses and residents,idea,"This block could use a pharmacy, plus nearby empty storefronts"
 kp_access,Access micro-index,Planners and councilors,idea,Real travel times by block group
 kp_kickstarter,Neighborhood Kickstarter,Residents and businesses,later,Pre-paid demand for a wanted business
-kp_timelapse,Time-lapse player,Gordon then residents and councilors,idea,"Map with date range, time grain, playback speed and filters"
+kp_timelapse,Time-lapse player (shared feature),All products,idea,"Map + time + event stream; kepler.gl first; needs conformed date/geo/type dims"
