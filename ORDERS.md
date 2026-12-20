@@ -50,3 +50,11 @@ cross-check, known-answer evals). STANDARDS.md gates apply: freshness tests at t
 silver (newsletter free text, names in minutes), limitations entries, and the source shown on /trust. No source ships
 on a shortcut. Anything a source can't meet goes to `[BLOCKED]` with the reason. Order of work: inventory first, then
 Legistar, then newsletters, then the budget book.
+**Keep originals in S3** (Gordon 2026-12-20: "anything we download once, unless it changes, we might as well just
+store in S3. It's so cheap."): every file a pipeline downloads (PDFs, newsletter issues, minutes, API pages) also goes
+as-is to `s3://wongway-knowledge/civic-pulse/raw/<source>/<date>/`, before parsing. Write it once and never overwrite
+it. When a source republishes a file, store a new dated copy. Bronze must be rebuildable from S3 alone. The same rule
+applies to existing sources from now on (add it to `docs/yu-bei.md` build checklist step 2).
+**Further sources for the inventory** (cheap to add, same process): MAPC DataCommon, the state (DESE) school-by-school
+data, MBTA ridership and bus performance, the assessor's property records, and OCPF campaign finance for each
+councilor.
