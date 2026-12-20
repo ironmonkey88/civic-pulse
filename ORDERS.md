@@ -77,7 +77,9 @@ report ("our particular view on it"), and every ward councilor and Main Streets 
      the most interesting status.
   Every address gets a confidence score and its evidence, not a yes/no.
 - **Test cases:** The Biscuit, 406 Washington St (closed end of 2019, still empty). 10 Prospect St (about 196,500 sq ft of
-  vacant lab and office space). Pilot in Union Square. One hand walk-through or a Main Streets review, once, as ground
-  truth to tune the scores; after that, automated only.
+  vacant lab and office space). Pilot area: Union Square plus the Washington St stretch where the Biscuit is. The
+  Biscuit is near Porter, not in Union Square. **Blind test** (Gordon 2026-12-20): build the first map without asking
+  him which places are empty. He knows quite a few empty storefronts and will check the map against them afterwards,
+  so his list acts as the holdout set. Then tune and stay automated.
 - Each new source (assessor, Places, Street View, LoopNet) gets its own `yb-` order under the standard process, and
   its raw files go to S3 as in yb-council.
