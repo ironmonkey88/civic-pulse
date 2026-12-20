@@ -3,7 +3,7 @@ kp_permit_brief,Small Permit Wait brief,Ben Wheeler,built,Waits went from 7 to 1
 kp_wheelhouse,Wheelhouse,Ben Wheeler,built,v0.2 open
 kp_councilor,Councilor view (one per councilor),Councilors,ordered,Jesse Clingan first; Tub-style template
 kp_mayor,Mayor view,Mayor's office,idea,
-kp_311,311 view,Residents and staff,idea,
+kp_311,311,Residents and staff,idea,
 kp_resident_email,Ward email for residents,Residents (Ivan first),idea,Email first; most residents get news by email
 kp_promises,Promise tracker,Residents and councilors,idea,Commitments vs stated priorities; every line cites its source
 kp_budget,Budget explorer,Finance committee and residents,ordered,
