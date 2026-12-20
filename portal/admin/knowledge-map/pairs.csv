@@ -47,3 +47,7 @@ src_mapc,kp_access,context
 src_decennial,kp_access,primary
 src_acs,kp_kickstarter,context
 src_places,kp_kickstarter,context
+src_311,kp_timelapse,primary
+src_crime,kp_timelapse,primary
+src_citations,kp_timelapse,primary
+src_permits,kp_timelapse,context
