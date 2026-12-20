@@ -58,3 +58,26 @@ applies to existing sources from now on (add it to `docs/yu-bei.md` build checkl
 **Further sources for the inventory** (cheap to add, same process): MAPC DataCommon, the state (DESE) school-by-school
 data, MBTA ridership and bus performance, the assessor's property records, and OCPF campaign finance for each
 councilor.
+
+## 2026-12-20-vacancy [OPEN] Vacant storefronts report: commercial only, scored, by ward
+Gordon, by voice, 2026-12-20. Nobody has built a single map of empty storefronts. This would be Civic Pulse's own
+report ("our particular view on it"), and every ward councilor and Main Streets group cares about it.
+- **Scope: commercial ground floors only.** No residential vacancies anywhere: an address-level map of empty homes
+  invites break-ins and squatting.
+- **Foundation: borrow from Living Boston, don't fork it.** Use their rules engine and their certainty vocabulary
+  (observed / correlation / inferred, with the evidence attached). They already pull Somerville's permits and licenses.
+  They don't build vacancies, so this report is ours.
+- **Method: an evidence ladder; automate as much as possible.**
+  1. Universe: every ground-floor commercial parcel, from the assessor's land-use codes.
+  2. Signs of life: active business licence, recent permit, open Google Places listing. Their absence is the
+     suspect list. Add LoopNet "for lease" listings.
+  3. Street View image per suspect address, with a vision model checking for papered windows or for-lease signs.
+     Places API "permanently closed" flags too. Note how old each image is.
+  4. Recovery signals: new permits, licence filings, opening announcements. "Vacant, but a permit was just filed" is
+     the most interesting status.
+  Every address gets a confidence score and its evidence, not a yes/no.
+- **Test cases:** The Biscuit, 406 Washington St (closed end of 2019, still empty). 10 Prospect St (about 196,500 sq ft of
+  vacant lab and office space). Pilot in Union Square. One hand walk-through or a Main Streets review, once, as ground
+  truth to tune the scores; after that, automated only.
+- Each new source (assessor, Places, Street View, LoopNet) gets its own `yb-` order under the standard process, and
+  its raw files go to S3 as in yb-council.
