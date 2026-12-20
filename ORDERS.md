@@ -23,3 +23,23 @@ From the audit C3/C5. Build silver for 311: typed, deduped, keyed to conformed d
 street name from Census TIGER, request type, status), `quality` column with unit-tested rules, plausibility bounds,
 silver→gold reconciliation and known-answer tests. Move the dimensions to silver. Keep every current gold table name
 as a view over silver so the MCP snapshot, evals and Wheelhouse keep working. Then crime, citations, permits.
+
+## 2026-12-20-yb-council [OPEN] City Council record and councilor voice, as sources for councilor pages
+Gordon, by voice, 2026-12-20: "I pretty much want everything the city publishes." Goal: one page per councilor,
+stamped from a single template like the TUB race analyzer. Make Jesse Clingan's (Ward 4) page really good first, then
+stamp out the rest. What each councilor says publicly is the telemetry of what they think the problems are; their
+ward's data shows what they're on the hook for. The page shows the gap between the two. Each source goes through the
+Yu Bei checklist (`docs/yu-bei.md`), separately:
+1. **Legistar** (somervillema.legistar.com, public web API): matters (orders and resolutions) with sponsors, votes,
+   agendas, minutes, and links to the meeting video (Granicus, somervillema.granicus.com). Check whether the video has
+   captions or transcripts and how far back the minutes go.
+2. **Councilor newsletters**: one row per issue, tagged by councilor. Two found so far: Ben Wheeler's email list and
+   Jon Link's Substack (jonforsomerville.substack.com). Ninja is finding the rest: the-wong-way
+   `ninja/somerville-councilors/dossier.md`, commission NJC-20261220-somerville-councilors. Gordon signs up at his
+   desk with a dedicated address.
+3. **City budget book**: as tables (department, program, line item, fiscal year). Gordon: "a well-crafted digital
+   document, and yet it's still hard to use." Ben Wheeler chairs Finance.
+4. **Inventory of everything the city publishes** (city news and newsletters, open data, boards and commissions
+   minutes, City TV), ranked by usefulness to councilor pages, before building further.
+Councilor-to-ward mapping (2026): at large Link, Mbah, Strezo, Wheeler; Ward 1 McLaughlin, Ward 2 J.T. Scott,
+Ward 3 Ewen-Campen, Ward 4 Clingan, Ward 5 Sait, Ward 6 Davis, Ward 7 Hardt.
