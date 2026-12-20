@@ -43,3 +43,10 @@ Yu Bei checklist (`docs/yu-bei.md`), separately:
    minutes, City TV), ranked by usefulness to councilor pages, before building further.
 Councilor-to-ward mapping (2026): at large Link, Mbah, Strezo, Wheeler; Ward 1 McLaughlin, Ward 2 J.T. Scott,
 Ward 3 Ewen-Campen, Ward 4 Clingan, Ward 5 Sait, Ward 6 Davis, Ward 7 Hardt.
+**Process is not optional** (Gordon 2026-12-20: "I do want all of it. However, I need assurances that we are following
+our standard data engineering processes"). Each source becomes its own `yb-<source>` order with every "What the order
+must contain" field filled in, then goes through the full Yu Bei build checklist and the box verification (R15 raw-SQL
+cross-check, known-answer evals). STANDARDS.md gates apply: freshness tests at the real cadence, personal data removed in
+silver (newsletter free text, names in minutes), limitations entries, and the source shown on /trust. No source ships
+on a shortcut. Anything a source can't meet goes to `[BLOCKED]` with the reason. Order of work: inventory first, then
+Legistar, then newsletters, then the budget book.
