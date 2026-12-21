@@ -179,3 +179,32 @@ Yu Bei order for item 3 of `2026-12-20-yb-council`. Work after `yb-newsletters`.
 - **Originals:** every PDF and export to `s3://wongway-knowledge/civic-pulse/raw/budget/<date>/`.
 - **Check:** totals in silver match the book's stated totals per department and in all (FY26 operating budget passed at
   $380.1 million; FY27 proposed at $394 million). Off by more than rounding = `invalid`, and the order stays open.
+
+## 2026-12-21-rename [OPEN] Retire the oxygen-mvp name: repo, folder, units
+Gordon 2026-12-21: "retire the oxygen-mvp name. its no long that"; "keep civic pulse". Scope he picked: docs and instructions,
+GitHub repo rename, server folder and remotes, and dropping Oxygen (next order).
+1. **GitHub** (Gordon, github.com Settings > rename; the cloud proxy refuses repo-settings writes): `ironmonkey88/oxygen-mvp` ->
+   `ironmonkey88/civic-pulse`. GitHub redirects the old address, so clones and wong-way-server `compose.yml` (civic-pulse-mcp
+   build URL) keep working; update them to the new name afterwards (compose.yml is a wong-way-server change: Gordon's yes).
+2. **Folder on the box**, without breaking anything: `mv ~/oxygen-mvp ~/civic-pulse && ln -s civic-pulse ~/oxygen-mvp`, between
+   runs (not 05:30-07:00 New York). The link keeps every systemd unit, the venv's absolute shebangs and the warehouse lock path
+   working. Then, in one later change: rewrite `/home/ubuntu/oxygen-mvp` -> `/home/ubuntu/civic-pulse` in `systemd/*`,
+   `run.sh`, scripts and nginx, reinstall the units, rebuild the venv, and only then remove the link.
+3. **Remote:** `git -C ~/civic-pulse remote set-url origin https://github.com/ironmonkey88/civic-pulse.git` after step 1.
+4. **Docs:** replace `oxygen-mvp` as the project's name across this repo (about 120 files; history files under docs/sessions,
+   docs/log-archive and docs/prompts keep the old name, they are a record). The-Wong-Way has about 50 mentions: project file,
+   handoffs, index; the frozen board and logs stay as written.
+**Done when:** the repo, the folder and every live unit use civic-pulse, the old name appears only in history files, and a full
+`./run.sh` plus `curl https://somerville.thewongway.co/` (200) pass after the move.
+
+## 2026-12-21-no-oxygen [OPEN] What still runs on Oxygen, then retire it
+Gordon 2026-12-21: drop Oxygen from the stack (Oxygen is no longer actively developed; since 2026-10-20 its parts are being
+replaced, starting with the rat-complaints board on dbt Charts).
+1. **Inventory first, change nothing:** on the box, list every process, unit, container, port and config that is Oxygen (`oxy`
+   binary, `oxy start`/`serve`, its Postgres container, the Answer Agent, Data Apps under `apps/`, semantic `.view.yml`/
+   `.topic.yml`, `/chat` route, `config.yml`). For each: still used by whom, replacement (dbt Charts board, civic-pulse-mcp,
+   ktx semantic layer per the 2026-11-16 decision), or nothing.
+2. Write the inventory as the reply here and stop for Gordon's go-ahead on what to switch off (a route or a service going away
+   is a wong-way-server change too).
+3. Then: retire the Oxygen docs (STACK.md Oxygen sections, the MVP sequence in MVP.md/BUILD.md, docs/oxygen-docs mirror) to
+   `docs/history/`, and rewrite the stack table in CLAUDE.md around dlt, DuckDB, dbt, dbt Charts and the MCP server.

@@ -1,7 +1,16 @@
 # CLAUDE.md — Instructions for Claude Code
 
 > **⚠️ Which repo is this? Read before you get confused by recent history.**
-> This is **`oxygen-mvp`** — the **Somerville** civic-analytics build (GitHub `ironmonkey88/oxygen-mvp`, live EC2 at `oxygen-mvp.taildee698.ts.net`, the 4-MVP sequence, MVP 2 active).
+> This is **Civic Pulse**: the **Somerville** civic-analytics build. Gordon 2026-12-21: the name is **Civic Pulse**; the old name
+> `oxygen-mvp` is retired ("it's no longer that"). GitHub: `ironmonkey88/civic-pulse` once Gordon renames it (until then
+> `ironmonkey88/oxygen-mvp`; GitHub redirects the old address after the rename). It runs on **wong-way-app-server**
+> (the box `ironmonkey88/wong-way-server` deploys; Tailscale 100.112.46.36, `ssh ubuntu@100.112.46.36`), in
+> `/home/ubuntu/oxygen-mvp` until the folder move in ORDERS `2026-12-21-rename`. The old Tailscale name
+> `oxygen-mvp.taildee698.ts.net` no longer resolves; the public site is `https://somerville.thewongway.co` (Caddy -> nginx
+> 127.0.0.1:8080 on the same box). **Oxygen is being retired from the stack** (Oxygen is no longer developed; the stack is dlt,
+> DuckDB, dbt, dbt Charts): sections below that describe Oxygen components, the 4-MVP sequence and the Answer Agent are history
+> until ORDERS `2026-12-21-no-oxygen` says what still runs. The name "CivicPulse" is also used by an unrelated project, now
+> OpenTowns (opentowns.org): a likely collaborator, see The-Wong-Way `ninja/somerville-councilors/dossier.md`.
 >
 > There is a **separate sibling repo** at `/Users/gordonwong/claude-projects/stack-in-a-box` (GitHub `ironmonkey88/stack-in-a-box`): a **generic, dataset-agnostic analytics-stack template** *extracted from* this project's proven patterns. It is **not** a rename, fork, or pivot of oxygen-mvp — both projects continue independently. stack-in-a-box uses **NYC 311 smoke data** (not Somerville 311), has **its own CLAUDE.md + discipline docs + plan ledger** (its Plan 1, Plan 2, … are unrelated to oxygen-mvp's plans), and has **no EC2 yet** (its Plan 3 provisions the first one).
 >
