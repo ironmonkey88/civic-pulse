@@ -494,10 +494,10 @@ when source coverage is meaningfully worse than spatial would produce.
 
 Two Plan 23 precedents:
 
-- **Permits (Phase A, [PR #36](https://github.com/ironmonkey88/oxygen-mvp/pull/36)).** Source has no `ward` column.
+- **Permits (Phase A, [PR #36](https://github.com/ironmonkey88/civic-pulse/pull/36)).** Source has no `ward` column.
   Spatial join derived ward at 96.62% match (62,337 / 64,521 rows;
   2,176 outside Somerville polygons get NULL ward). The pattern landed.
-- **Citations (Phase B, [PR #38](https://github.com/ironmonkey88/oxygen-mvp/pull/38)).** Source publishes `ward` with
+- **Citations (Phase B, [PR #38](https://github.com/ironmonkey88/civic-pulse/pull/38)).** Source publishes `ward` with
   0.12% NULL (84 / 67,311 rows). Pre-flight ran the spatial join
   speculatively: 99.82% match, *worse* than source's 99.88% coverage.
   Spatial was NOT used despite the pattern being available.
@@ -685,7 +685,7 @@ SSH doesn't load that).
 **What it is:** Source of truth for the repo. EC2 clones and pulls;
 local Mac authors and pushes.
 
-**Repo:** `ironmonkey88/oxygen-mvp`. Currently private; STANDARDS §4.5
+**Repo:** `ironmonkey88/civic-pulse`. Currently private; STANDARDS §4.5
 row 1 reinterpreted as "team-clonable" (Session 24) — public flip
 deferred as a separate launch decision.
 

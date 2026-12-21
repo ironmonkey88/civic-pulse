@@ -2,17 +2,17 @@
 
 > **⚠️ Which repo is this? Read before you get confused by recent history.**
 > This is **Civic Pulse**: the **Somerville** civic-analytics build. Gordon 2026-12-21: the name is **Civic Pulse**; the old name
-> `oxygen-mvp` is retired ("it's no longer that"). GitHub: `ironmonkey88/civic-pulse` once Gordon renames it (until then
-> `ironmonkey88/oxygen-mvp`; GitHub redirects the old address after the rename). It runs on **wong-way-app-server**
-> (the box `ironmonkey88/wong-way-server` deploys; Tailscale 100.112.46.36, `ssh ubuntu@100.112.46.36`), in
-> `/home/ubuntu/oxygen-mvp` until the folder move in ORDERS `2026-12-21-rename`. The old Tailscale name
+> `oxygen-mvp` is retired ("it's no longer that"). GitHub: `ironmonkey88/civic-pulse` (renamed 2026-12-21; GitHub redirects
+> the old address). It runs on **wong-way-app-server** (the box `ironmonkey88/wong-way-server` deploys; Tailscale 100.112.46.36,
+> `ssh ubuntu@100.112.46.36`), in `/home/ubuntu/civic-pulse` (`~/oxygen-mvp` is a link to it until ORDERS `2026-12-21-rename`
+> removes it). The old Tailscale name
 > `oxygen-mvp.taildee698.ts.net` no longer resolves; the public site is `https://somerville.thewongway.co` (Caddy -> nginx
 > 127.0.0.1:8080 on the same box). **Oxygen is being retired from the stack** (Oxygen is no longer developed; the stack is dlt,
 > DuckDB, dbt, dbt Charts): sections below that describe Oxygen components, the 4-MVP sequence and the Answer Agent are history
 > until ORDERS `2026-12-21-no-oxygen` says what still runs. The name "CivicPulse" is also used by an unrelated project, now
 > OpenTowns (opentowns.org): a likely collaborator, see The-Wong-Way `ninja/somerville-councilors/dossier.md`.
 >
-> There is a **separate sibling repo** at `/Users/gordonwong/claude-projects/stack-in-a-box` (GitHub `ironmonkey88/stack-in-a-box`): a **generic, dataset-agnostic analytics-stack template** *extracted from* this project's proven patterns. It is **not** a rename, fork, or pivot of oxygen-mvp — both projects continue independently. stack-in-a-box uses **NYC 311 smoke data** (not Somerville 311), has **its own CLAUDE.md + discipline docs + plan ledger** (its Plan 1, Plan 2, … are unrelated to oxygen-mvp's plans), and has **no EC2 yet** (its Plan 3 provisions the first one).
+> There is a **separate sibling repo** at `/Users/gordonwong/claude-projects/stack-in-a-box` (GitHub `ironmonkey88/stack-in-a-box`): a **generic, dataset-agnostic analytics-stack template** *extracted from* this project's proven patterns. It is **not** a rename, fork, or pivot of civic-pulse — both projects continue independently. stack-in-a-box uses **NYC 311 smoke data** (not Somerville 311), has **its own CLAUDE.md + discipline docs + plan ledger** (its Plan 1, Plan 2, … are unrelated to civic-pulse's plans), and has **no EC2 yet** (its Plan 3 provisions the first one).
 >
 > If recent conversation/session history mentions "stack-in-a-box," "the second batch," NYC 311, or PRs against `ironmonkey88/stack-in-a-box`, **that work belongs to the sibling repo, not here.** Do not import its plan numbers, TASKS/LOG entries, NYC 311 models, or commits into oxygen-mvp. When you're working in `stack-in-a-box`, follow *its* CLAUDE.md; when you're here, follow this one. Don't conflate the two ledgers, MVP/plan sequences, smoke datasets, or EC2 hosts.
 
@@ -22,7 +22,7 @@ This file is instructions for Claude Code. The project has a hierarchy of docume
 - `docs/Analytics_Platform_Primer.docx` — analytics-platform knowledge the project builds on (Knowledge Products, the Hierarchy of Needs, the Maturity Lifecycle, the medallion architecture, Working Backwards). Read once.
 
 **Reference standard (cross-repo, above the convictions):**
-- `APPROACH.md` — the **reference standard** for how we work: the durable, plain-language statement of principles (empathy/honesty/optimism; the trust contract; hypothesis-then-result; decide-then-build; the declarative/reconciliation posture) and the reasoning beneath them. Deliberately tool- and dataset-agnostic, so it is **identical in both `oxygen-mvp` and `stack-in-a-box`** (kept in sync Code-proposes / human-approves). `PHILOSOPHY.md` below is the *Somerville-specific instance* that specializes this standard. **Reconciliation:** when APPROACH.md and a more detailed doc disagree on a **principle**, APPROACH.md wins and the detailed doc is reconciled to it; when they disagree on **how something is currently done**, the operational doc wins. They answer different questions. Read once; consult when a design question is genuinely open or a doc seems to drift from the standard.
+- `APPROACH.md` — the **reference standard** for how we work: the durable, plain-language statement of principles (empathy/honesty/optimism; the trust contract; hypothesis-then-result; decide-then-build; the declarative/reconciliation posture) and the reasoning beneath them. Deliberately tool- and dataset-agnostic, so it is **identical in both `civic-pulse` and `stack-in-a-box`** (kept in sync Code-proposes / human-approves). `PHILOSOPHY.md` below is the *Somerville-specific instance* that specializes this standard. **Reconciliation:** when APPROACH.md and a more detailed doc disagree on a **principle**, APPROACH.md wins and the detailed doc is reconciled to it; when they disagree on **how something is currently done**, the operational doc wins. They answer different questions. Read once; consult when a design question is genuinely open or a doc seems to drift from the standard.
 
 **Convictions (foundational, not authority):**
 - `PHILOSOPHY.md` — the *why beneath the why*: the Somerville-specific instance of `APPROACH.md` above. Three inspirations (Fix The News, Intelligent Optimism, system humanism); the synthesis (an honest full picture is itself service to residents); the institutional precedent (New Urban Mechanics); the engineering discipline (systems-engineering V-model + requirements-first + lifecycle); seven principles each tied to something already in the codebase. Not operational — MVP.md and BUILD.md remain the authorities on scope and "done." Consult §3 and §6 as a tiebreaker when a design question is genuinely open.
@@ -90,7 +90,7 @@ See [STACK.md](STACK.md) for full self-contained definitions of each Oxygen comp
 ## Project File Structure
 
 ```
-oxygen-mvp/
+civic-pulse/
 ├── run.sh                          ← single entry point — always use this
 ├── CLAUDE.md
 ├── MVP.md                          ← strategic positioning (read first)
@@ -340,7 +340,7 @@ EC2 is reached over Tailscale at the alias `oxygen-mvp` (HostName `oxygen-mvp.ta
 First command on EC2 every session, before any work:
 
 ```bash
-cd ~/oxygen-mvp && git pull origin main
+cd ~/civic-pulse && git pull origin main
 ```
 
 - If pull reports "Already up to date" — proceed.

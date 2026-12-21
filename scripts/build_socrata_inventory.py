@@ -23,7 +23,7 @@ CATALOG_URL = "https://api.us.socrata.com/api/catalog/v1"
 SODA_BASE = f"https://{DOMAIN}/resource"
 DB_PATH = os.environ.get("DUCKDB_PATH", str(Path(__file__).resolve().parent.parent / "data" / "somerville.duckdb"))
 TABLE = "main_admin.fct_socrata_catalog_raw"
-USER_AGENT = "oxygen-mvp-inventory/1.0 (gordon@oxy.tech)"
+USER_AGENT = "civic-pulse-inventory/1.0 (gordon@oxy.tech)"
 
 
 def fetch_catalog() -> list[dict]:

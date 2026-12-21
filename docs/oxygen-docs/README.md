@@ -60,7 +60,7 @@ For "where do I learn X?" questions:
 
 This directory lives on `origin/main` after commit. To pull it into Chat project knowledge:
 1. Use Chat's "Add files" / "Connect repository" workflow on the `oxy-hq` / `ironmonkey88` GitHub source.
-2. Or paste `https://github.com/ironmonkey88/oxygen-mvp/tree/main/docs/oxygen-docs` as a project knowledge source.
+2. Or paste `https://github.com/ironmonkey88/civic-pulse/tree/main/docs/oxygen-docs` as a project knowledge source.
 3. Or for one-off context, paste a specific file path like `docs/oxygen-docs/guide/learn-about-oxy/agents.md` into a Chat turn.
 
 Chat and Code see the same mirror because both read from the same `origin/main` snapshot.

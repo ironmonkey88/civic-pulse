@@ -10,7 +10,7 @@ When Gordon says **"slack daily update"** or **"slack update for [date]"** in a 
 
 Pull the last ~24 hours of activity from project knowledge — search `LOG.md`, recent files in `docs/handoffs/`, recent files in `docs/sessions/`. Do **not** ask Gordon to paste anything.
 
-**Staleness check first.** Before writing the report, verify `LOG.md`'s newest entry date looks consistent with the current date. If it's clearly older (e.g. Code has obviously landed commits since the last visible entry, or the date is days behind), say so and stop — produce no report. A confidently-wrong update is worse than no update. The fix is for Gordon to refresh the `oxygen-mvp` connector in the Claude UI and re-issue the command.
+**Staleness check first.** Before writing the report, verify `LOG.md`'s newest entry date looks consistent with the current date. If it's clearly older (e.g. Code has obviously landed commits since the last visible entry, or the date is days behind), say so and stop — produce no report. A confidently-wrong update is worse than no update. The fix is for Gordon to refresh the `civic-pulse` connector in the Claude UI and re-issue the command.
 
 ## Structure
 

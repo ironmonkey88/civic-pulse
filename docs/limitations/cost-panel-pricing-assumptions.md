@@ -90,6 +90,6 @@ A bigger discrepancy than ~5% is a finding:
 
 - Loader: [`dlt/oxy_chat_activity_pipeline.py`](../../dlt/oxy_chat_activity_pipeline.py)
 - Schema inspection: [`docs/design-reviews/chat-state-schema-inspection-2026-05-22.md`](../design-reviews/chat-state-schema-inspection-2026-05-22.md)
-- v1 cost-panel finding (chat-state has token columns): Plan 38 / PR [#65](https://github.com/ironmonkey88/oxygen-mvp/pull/65)
+- v1 cost-panel finding (chat-state has token columns): Plan 38 / PR [#65](https://github.com/ironmonkey88/civic-pulse/pull/65)
 - v1.1 cost-panel implementation: Plan 40
 - DBA dashboard design: [`docs/dba-dashboard-design-2026-05-17.md`](../dba-dashboard-design-2026-05-17.md) §11

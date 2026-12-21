@@ -350,7 +350,7 @@ rows:
           `main_admin.fct_pipeline_run_raw` for freshness.
 
           **Known limitations.**
-          [`location-ward-block-only`](https://github.com/ironmonkey88/oxygen-mvp/blob/main/docs/limitations/location-ward-block-only.md):
+          [`location-ward-block-only`](https://github.com/ironmonkey88/civic-pulse/blob/main/docs/limitations/location-ward-block-only.md):
           311 carries a ward but no finer location, and complaints with no ward
           are left out of the ward charts. Time to close uses the latest status
           change, so a complaint reopened and closed again counts from its final

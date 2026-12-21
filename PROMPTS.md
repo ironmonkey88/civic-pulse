@@ -214,7 +214,7 @@ Before any work, confirm Code is operating against current state:
 - `git status` clean on the working branch (or expected dirty state
   understood).
 - Local and EC2 main in sync -- `git -C <local> log -1 --oneline` and
-  `ssh oxygen-mvp 'git -C oxygen-mvp log -1 --oneline'` match.
+  `ssh oxygen-mvp 'git -C civic-pulse log -1 --oneline'` match.
 - The newest entry in `LOG.md` matches today's date, or the staleness
   is acknowledged.
 

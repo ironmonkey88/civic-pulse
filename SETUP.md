@@ -83,8 +83,8 @@ pip install "dlt[duckdb]" dbt-core dbt-duckdb python-ulid
 ## 6. Clone Project
 
 ```bash
-git clone https://github.com/your-org/oxygen-mvp.git
-cd oxygen-mvp
+git clone https://github.com/your-org/civic-pulse.git
+cd civic-pulse
 
 # Create data directory for DuckDB file
 mkdir -p data
@@ -187,7 +187,7 @@ Requires=docker.service
 
 [Service]
 User=ubuntu
-WorkingDirectory=/home/ubuntu/oxygen-mvp
+WorkingDirectory=/home/ubuntu/civic-pulse
 ExecStart=/home/ubuntu/.local/bin/oxy start --local
 Restart=always
 RestartSec=10
@@ -387,7 +387,7 @@ Inspect recent results from the warehouse:
 
 ## Run Order (Important)
 
-**Before any work on EC2, pull first:** `cd ~/oxygen-mvp && git pull origin main`. GitHub `main` is the source of truth — EC2 is downstream. See CLAUDE.md "Session Start on EC2" for details.
+**Before any work on EC2, pull first:** `cd ~/civic-pulse && git pull origin main`. GitHub `main` is the source of truth — EC2 is downstream. See CLAUDE.md "Session Start on EC2" for details.
 
 The pipeline has a single entry point: **`./run.sh`** at the repo root. Never invoke `dlt`, `dbt`, or `oxy` directly from the shell — `run.sh` activates the project venv, enforces the right order, captures the dbt-test exit code without halting, records run-level observability into `main_admin.fct_pipeline_run_raw`, and ends with admin-table population plus `/docs`+`/metrics`+`/trust` regeneration.
 
@@ -424,7 +424,7 @@ DuckDB only allows one writer at a time, so don't run `oxy build` or other DuckD
 ## Verify Everything Works
 
 ```bash
-ssh oxygen-mvp 'cd ~/oxygen-mvp && ./run.sh'    # full pipeline, end-to-end
+ssh oxygen-mvp 'cd ~/civic-pulse && ./run.sh'    # full pipeline, end-to-end
 curl http://18.224.151.49/                       # portal (public)
 curl http://18.224.151.49/docs/index.html        # dbt docs
 curl http://18.224.151.49/metrics                # metrics catalog
