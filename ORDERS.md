@@ -266,6 +266,20 @@ Gordon 2026-12-21: "just like for race analyzer, add a build/admin page so we ca
   `sudo systemctl start dashboard-refresh.service`, then check `https://somerville.thewongway.co/admin/build/` signed in
   (302 signed out) shows real row counts. If a raw table has no `_dlt_load_id`, its last load shows a dash: fine.
 
+**Reply (Chief, on the app server, 2026-12-21):** the box steps need `ubuntu` and sudo, which this login doesn't have, so
+they are still to do. What I could check:
+- `scripts/generate_build_status.py` run against a copy of the live warehouse (taken under the shared lock, output
+  redirected to a scratch docroot): ok. 9 live raw tables (16 with the new assessor and Legistar loads) with row
+  counts and last loads, last run `success` 2026-12-21 11:00 UTC, 6 source-health rows; 5 static admin files synced.
+  `raw_somerville_wards_raw` has no `_dlt_load_id`, so its last load shows a dash, as expected.
+- Live: `/admin/build/` is not deployed yet (no `/var/www/somerville/admin/build/`). `/admin/`, `/admin/build/` and
+  `/admin/knowledge-map/` all 302 to Google sign-in, so the admin gating is live. The note in the rename order that
+  `/admin/` was public is out of date.
+- Added in this patch: the new assessor and Legistar tables map to `src_assessor` / `src_legistar` (they showed no
+  source); the knowledge map marks both `built`. The path rewrite in the rename patch also covers the new ExecStart line.
+- Still to do as ubuntu after applying: reinstall `dashboard-refresh.service`, `sudo systemctl start
+  dashboard-refresh.service`, and check `/admin/build/` signed in.
+
 ## 2026-12-21-kpi-latest [OPEN] City indicators: a real "latest value" measure
 Gordon 2026-12-21 ("Add a real latest-year measure"): `somerville_kpis.latest_value_for_topic` is `max(value)`, the highest
 value, not the most recent year's.

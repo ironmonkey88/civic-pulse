@@ -33,6 +33,15 @@ SOURCE_OF = {
     "raw_somerville_at_a_glance_raw": "src_glance",
     "raw_somerville_happiness_survey_raw": "src_survey",
     "raw_somerville_wards_raw": "src_wards",
+    "raw_somerville_assessor_parcels_raw": "src_assessor",
+    "raw_somerville_assessor_use_codes_raw": "src_assessor",
+    "raw_legistar_bodies_raw": "src_legistar",
+    "raw_legistar_persons_raw": "src_legistar",
+    "raw_legistar_matters_raw": "src_legistar",
+    "raw_legistar_matter_sponsors_raw": "src_legistar",
+    "raw_legistar_events_raw": "src_legistar",
+    "raw_legistar_event_items_raw": "src_legistar",
+    "raw_legistar_votes_raw": "src_legistar",
 }
 
 
