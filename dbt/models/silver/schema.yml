@@ -261,3 +261,320 @@ models:
       - name: _source_endpoint
         data_type: VARCHAR
         description: 'Dataset page the file came from.'
+
+  - name: stg_legistar_persons
+    description: |
+      Silver: one row per Legistar person, newest version. Contact fields dropped.
+      ORDERS 2026-12-21-yb-legistar.
+    columns:
+      - name: person_id
+        data_type: BIGINT
+        description: 'Legistar PersonId.'
+        data_tests:
+          - not_null
+          - unique
+      - name: full_name
+        data_type: VARCHAR
+        description: 'Full name as Legistar shows it.'
+      - name: first_name
+        data_type: VARCHAR
+        description: 'First name.'
+      - name: last_name
+        data_type: VARCHAR
+        description: 'Last name.'
+      - name: is_active
+        data_type: BOOLEAN
+        description: 'Legistar active flag.'
+      - name: has_sponsored
+        data_type: BOOLEAN
+        description: 'Legistar flag: this person has been used as a sponsor.'
+      - name: last_modified_utc
+        data_type: TIMESTAMP
+        description: 'When Legistar last changed the record (UTC).'
+      - name: quality
+        data_type: VARCHAR
+        description: 'ok, missing (a key field empty), invalid (cannot be placed).'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok', 'suspect', 'missing', 'invalid']
+      - name: _extracted_at
+        data_type: TIMESTAMP
+        description: 'When the load this row comes from was extracted (UTC).'
+      - name: _extracted_run_id
+        data_type: VARCHAR
+        description: 'Pipeline run id of that load.'
+
+
+  - name: stg_legistar_matters
+    description: |
+      Silver: one row per matter, newest version; resident names removed from titles (see the
+      model header). ORDERS 2026-12-21-yb-legistar. Limitation: docs/limitations/legistar-titles-redacted.md.
+    columns:
+      - name: matter_id
+        data_type: BIGINT
+        description: 'Legistar MatterId.'
+        data_tests:
+          - not_null
+          - unique
+      - name: matter_file
+        data_type: VARCHAR
+        description: 'City file number, e.g. 26-0005.'
+      - name: matter_type
+        data_type: VARCHAR
+        description: 'Matter type (Order, Resolution, Ordinance, License, Mayor''''s Request...).'
+        data_tests:
+          - not_null
+      - name: matter_status
+        data_type: VARCHAR
+        description: 'Status as Legistar shows it now (Approved, Placed on File, In Committee...).'
+      - name: body_id
+        data_type: BIGINT
+        description: 'Body the matter sits with (Legistar BodyId).'
+      - name: body_name
+        data_type: VARCHAR
+        description: 'Name of that body.'
+      - name: intro_date
+        data_type: DATE
+        description: 'Date introduced.'
+      - name: agenda_date
+        data_type: DATE
+        description: 'Date first on an agenda.'
+      - name: passed_date
+        data_type: DATE
+        description: 'Date passed, when passed.'
+      - name: enactment_date
+        data_type: DATE
+        description: 'Date enacted, when enacted.'
+      - name: enactment_number
+        data_type: VARCHAR
+        description: 'Enactment number, when enacted.'
+      - name: matter_title
+        data_type: VARCHAR
+        description: 'Title of the matter; null when title_redacted.'
+      - name: title_redacted
+        data_type: BOOLEAN
+        description: 'True when the title was removed because it names residents.'
+        data_tests:
+          - not_null
+      - name: redaction_reason
+        data_type: VARCHAR
+        description: 'Why the title was removed: type names residents, or appointment, claim or abutter in title.'
+      - name: last_modified_utc
+        data_type: TIMESTAMP
+        description: 'When Legistar last changed the matter (UTC).'
+      - name: quality
+        data_type: VARCHAR
+        description: 'ok, missing (a key field empty), invalid (cannot be placed).'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok', 'suspect', 'missing', 'invalid']
+      - name: _extracted_at
+        data_type: TIMESTAMP
+        description: 'When the load this row comes from was extracted (UTC).'
+      - name: _extracted_run_id
+        data_type: VARCHAR
+        description: 'Pipeline run id of that load.'
+
+
+  - name: stg_legistar_events
+    description: |
+      Silver: one row per meeting (Council or committee), newest version. ORDERS 2026-12-21-yb-legistar.
+    columns:
+      - name: event_id
+        data_type: BIGINT
+        description: 'Legistar EventId.'
+        data_tests:
+          - not_null
+          - unique
+      - name: body_id
+        data_type: BIGINT
+        description: 'Body that met.'
+      - name: body_name
+        data_type: VARCHAR
+        description: 'Name of that body.'
+      - name: event_date
+        data_type: DATE
+        description: 'Meeting date (New York local).'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_dt
+              config:
+                severity: warn
+      - name: event_time
+        data_type: VARCHAR
+        description: 'Start time as published, e.g. 6:00 PM.'
+      - name: event_start_local
+        data_type: TIMESTAMP
+        description: 'Date and time combined, New York local (no zone).'
+      - name: location
+        data_type: VARCHAR
+        description: 'Meeting location as published.'
+      - name: agenda_status
+        data_type: VARCHAR
+        description: 'Agenda status (Final, Draft...).'
+      - name: minutes_status
+        data_type: VARCHAR
+        description: 'Minutes status (Final, Draft...).'
+      - name: agenda_url
+        data_type: VARCHAR
+        description: 'Link to the agenda PDF (links only in this order).'
+      - name: minutes_url
+        data_type: VARCHAR
+        description: 'Link to the minutes PDF (links only).'
+      - name: video_status
+        data_type: VARCHAR
+        description: 'Video status as published.'
+      - name: insite_url
+        data_type: VARCHAR
+        description: 'Link to the meeting on somervillema.legistar.com.'
+      - name: last_modified_utc
+        data_type: TIMESTAMP
+        description: 'When Legistar last changed the event record (UTC). Does not move when votes are entered.'
+      - name: quality
+        data_type: VARCHAR
+        description: 'ok, missing (a key field empty), invalid (cannot be placed).'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok', 'suspect', 'missing', 'invalid']
+      - name: _extracted_at
+        data_type: TIMESTAMP
+        description: 'When the load this row comes from was extracted (UTC).'
+      - name: _extracted_run_id
+        data_type: VARCHAR
+        description: 'Pipeline run id of that load.'
+
+
+  - name: stg_legistar_sponsors
+    description: |
+      Silver: one row per sponsor of a matter, from the newest read of that matter''s sponsors.
+      ORDERS 2026-12-21-yb-legistar.
+    columns:
+      - name: sponsor_id
+        data_type: BIGINT
+        description: 'Legistar MatterSponsorId.'
+        data_tests:
+          - not_null
+          - unique
+      - name: matter_id
+        data_type: BIGINT
+        description: 'The matter sponsored.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_legistar_matters')
+                field: matter_id
+      - name: person_id
+        data_type: BIGINT
+        description: 'Sponsor (Legistar PersonId).'
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_legistar_persons')
+                field: person_id
+      - name: sponsor_name
+        data_type: VARCHAR
+        description: 'Sponsor name as Legistar shows it.'
+      - name: sponsor_sequence
+        data_type: BIGINT
+        description: 'Order of sponsors; 0 is the lead sponsor.'
+      - name: is_lead_sponsor
+        data_type: BOOLEAN
+        description: 'True for sequence 0.'
+      - name: quality
+        data_type: VARCHAR
+        description: 'ok, missing (a key field empty), invalid (cannot be placed).'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok', 'suspect', 'missing', 'invalid']
+      - name: _extracted_at
+        data_type: TIMESTAMP
+        description: 'When the load this row comes from was extracted (UTC).'
+      - name: _extracted_run_id
+        data_type: VARCHAR
+        description: 'Pipeline run id of that load.'
+
+
+  - name: stg_legistar_votes
+    description: |
+      Silver: one row per vote (event item x person), newest read of that item''s votes, with its meeting and
+      matter. ORDERS 2026-12-21-yb-legistar. Grain test: tests/singular/legistar_votes_grain.sql.
+    columns:
+      - name: vote_id
+        data_type: BIGINT
+        description: 'Legistar VoteId.'
+        data_tests:
+          - not_null
+          - unique
+      - name: event_item_id
+        data_type: BIGINT
+        description: 'Agenda item voted on.'
+        data_tests:
+          - not_null
+      - name: event_id
+        data_type: BIGINT
+        description: 'Meeting the vote was taken at.'
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_legistar_events')
+                field: event_id
+      - name: matter_id
+        data_type: BIGINT
+        description: 'Matter voted on, when the item is a matter.'
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_legistar_matters')
+                field: matter_id
+              config:
+                severity: warn
+      - name: person_id
+        data_type: BIGINT
+        description: 'Who voted (Legistar PersonId).'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_legistar_persons')
+                field: person_id
+      - name: person_name
+        data_type: VARCHAR
+        description: 'Name as Legistar shows it.'
+      - name: vote_value
+        data_type: VARCHAR
+        description: 'Aye, Nay, Absent, Present, Recused...'
+      - name: action
+        data_type: VARCHAR
+        description: 'Action taken on the item (Approved, Referred...).'
+      - name: item_result
+        data_type: VARCHAR
+        description: 'Pass or fail of the item.'
+      - name: last_modified_utc
+        data_type: TIMESTAMP
+        description: 'When Legistar last changed the vote (UTC).'
+      - name: quality
+        data_type: VARCHAR
+        description: 'ok, missing (a key field empty), invalid (cannot be placed).'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok', 'suspect', 'missing', 'invalid']
+      - name: _extracted_at
+        data_type: TIMESTAMP
+        description: 'When the load this row comes from was extracted (UTC).'
+      - name: _extracted_run_id
+        data_type: VARCHAR
+        description: 'Pipeline run id of that load.'

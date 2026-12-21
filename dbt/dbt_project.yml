@@ -35,3 +35,13 @@ models:
     admin:
       +schema: admin
       +materialized: table
+
+# Hand-kept reference data (first seed 2026-12-21, yb-legistar): lands with the raw sources in main_bronze.
+seeds:
+  somerville_311:
+    +schema: bronze
+    councilors:
+      +column_types:
+        person_id: integer
+        ward: varchar
+        term_start_date: date

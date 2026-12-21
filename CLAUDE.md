@@ -365,8 +365,8 @@ GitHub `main` is the source of truth. EC2 is downstream of it. Skipping this ste
 
 0. `python scripts/pipeline_run_start.py --run-type=$RUN_TYPE` → `RUN_ID` (Plan 1a)
 1. `python dlt/somerville_311_pipeline.py $RUN_ID` *(full pull + merge on `id` into `main_bronze.raw_311_requests_raw`; ~5 min)*
-2. `dbt run --select bronze gold`
-3. `dbt test --select bronze gold` *(captured-exit; does not halt)*
+2. `dbt run --select bronze silver gold` (silver added 2026-12-21; before it: `dlt` Legistar, captured, and `dbt seed`)
+3. `dbt test --select bronze silver gold` *(captured-exit; does not halt)*
 4. `python dlt/load_dbt_results.py` *(appends run_results.json to `main_bronze.raw_dbt_results_raw`)*
 5. `dbt run --select admin`
 5b. `dbt test --select admin` *(drift-fail guardrail; captured-exit — Plan 3 D3)*

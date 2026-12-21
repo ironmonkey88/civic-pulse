@@ -117,7 +117,7 @@ Split out of `2026-12-20-yb-council` (item 4); comes first. Not a source build: 
   each with its order; new orders proposed: `yb-meetingdocs`, `yb-ocpf`, and `yb-opentowns` after asking OpenTowns). 13 new
   ids added to the knowledge map's `sources.csv` with 11 pairs. History dates marked "check" are unverified.
 
-## 2026-12-21-yb-legistar [OPEN] Legistar: City Council matters, sponsors, votes, meetings
+## 2026-12-21-yb-legistar [DOING: built and tested off the box; waits for a session as ubuntu to apply and run the first load] Legistar: City Council matters, sponsors, votes, meetings
 Yu Bei order for item 1 of `2026-12-20-yb-council`. Work after `inv-city`.
 - **Who / question:** Gordon's councilor pages (Jesse Clingan, Ward 4, first): what each councilor sponsors, how they
   vote, which committees they sit on, what gets referred and what stalls.
@@ -142,6 +142,42 @@ Yu Bei order for item 1 of `2026-12-20-yb-council`. Work after `inv-city`.
   minutes PDFs (links only in this order); video links to Granicus.
 - **Evals:** at least two known answers, e.g. who sponsored matter 26-0005 and the date of the 2026-01-02 organizational
   meeting.
+
+**Reply (Chief, on the app server, 2026-12-21; built in a scratch copy because this login can't write ~/civic-pulse or push):**
+- **API from the box: works.** 200, no auth (the cloud's 403 came from the CDN). Top-level `/eventitems`, `/votes` and
+  `/mattersponsors` are refused ("Access Denied"), so children are read through their parents. List pages cap at 1,000
+  rows. Requests take 0.2-0.6 s each. Licence: public record, no terms published on the API or legistar.com pages I read.
+- **Quirks:** matters back to 2009-11-12, events back to 2010-01-04. Votes are filled for roll calls: 113 of 161 past
+  meetings in the test window have vote rows; items without a pass/fail flag have none. **An event's last-modified time
+  doesn't move when votes are entered** (event 4114 of 12-17: modified 11-14, votes entered 12-21), so every run
+  re-reads items and votes from 60 days back to 14 days ahead. Agendas, minutes and video are links only. `EventVideoPath`
+  is empty everywhere (dlt drops the column).
+- **Built:** `dlt/somerville_legistar_pipeline.py` (7 entities; append, every load kept; every API page to S3 write-once;
+  row counts checked; refuses the multi-hour first load unless `--first-load`), 7 bronze views + schema (every column
+  described, natural keys at warn, freshness 26 h / 50 h on matters and events), silver `stg_legistar_persons`
+  (contact fields dropped), `stg_legistar_matters` (newest version; titles that name residents removed),
+  `stg_legistar_events`, `stg_legistar_sponsors`, `stg_legistar_votes`; seed `councilors` (city council page) and gold
+  `dim_councilor`. Unit tests for redaction/newest version and for votes; singular tests for vote grain, no resident
+  titles and known answers; evals l01-l02; two limitations entries.
+- **run.sh:** step 1c2 Legistar (captured: a refusal never stops 311), 1c3 `dbt seed`, and steps 2-3 now build and test
+  `bronze silver gold` (silver was not built daily; `dim_councilor` and fresh votes need it). CLAUDE.md updated.
+- **Test load** (scratch copy, since 2025-12-01, S3 off): bodies 32, persons 500 (the full list), matters 1,875,
+  sponsors 965, events 161 (+31 in the window), event items 4,469, votes 5,788, all matching the API. dbt build: PASS 72,
+  WARN 1 (406 votes on matters introduced before the window: expected, documented), ERROR 0. Unit tests PASS 3.
+  Freshness PASS.
+- **R15:** matters 1,875 distinct in bronze = 1,875 silver; votes 5,788 (item x person) = 5,788; Aye 5,215 = 5,215.
+  Quality: votes ok 5,777, missing 11 (no vote value); everything else ok. Titles removed: 755 by type, 121 by
+  appointment/claim/abutter pattern; 999 kept.
+- **Known answers:** 26-0005 sponsor Lance L. Davis; 2026-01-02 City Council Organizational Meeting at 10:30 AM. Both
+  PASS. All 11 councilors match their Legistar names. Jesse Clingan (Ward 4) in the window: 84 matters sponsored,
+  398 votes, 0 nays.
+- **To apply (as ubuntu, between runs, after the assessor step in yb-assessor):**
+  ```
+  cd ~/civic-pulse && .venv/bin/python dlt/somerville_legistar_pipeline.py --first-load   # since 2020-01-01; about 2-3 hours
+  cd dbt && ../.venv/bin/dbt seed && ../.venv/bin/dbt build --select councilors+ raw_legistar_persons+ raw_legistar_matters+ raw_legistar_matter_sponsors+ raw_legistar_events+ raw_legistar_event_items+ raw_legistar_votes+
+  ```
+- **For Gordon:** (1) history: 2020 onward (default) or from 2009 (several more hours once)? (2) the title redaction is by
+  type plus a pattern, so a resident named in an Order or Resolution title stays: acceptable, or redact those too?
 
 ## 2026-12-21-yb-newsletters [OPEN] Councilor newsletters, one row per issue
 Yu Bei order for item 2 of `2026-12-20-yb-council`. Work after `yb-legistar`.

@@ -435,3 +435,26 @@ questions:
     match_prefix: "ward "
     notes: FY2025 counts 1:158, 2:211, 3:116, 4:75, 5:84, 6:138, 7:61 (843 properties, condo units counted one each).
     reviewed: false
+
+  # ---------------------------------------------------------------- legistar (ORDERS 2026-12-21-yb-legistar)
+  # Silver only today (stg_legistar_*); also a dbt test (tests/singular/legistar_known_answers.sql).
+  - id: l01
+    tier: simple
+    question: Who sponsored City Council matter 26-0005, the 2026 Council rules?
+    answer_type: items
+    truth_sql: |
+      select s.sponsor_name from main_silver.stg_legistar_sponsors s
+      join main_silver.stg_legistar_matters m using (matter_id) where m.matter_file = '26-0005'
+    notes: Lance L. Davis (checked against the Legistar API 2026-12-21).
+    reviewed: false
+
+  - id: l02
+    tier: simple
+    question: On what date was the City Council's 2026 organizational meeting, and at what time?
+    answer_type: judge
+    rubric: The answer must give 2026-01-02 (January 2, 2026) at 10:30 AM.
+    truth_sql: |
+      select event_date, event_time from main_silver.stg_legistar_events
+      where body_name = 'City Council Organizational Meeting' and year(event_date) = 2026
+    notes: Legistar event 3949 (checked 2026-12-21).
+    reviewed: false

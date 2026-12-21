@@ -133,6 +133,22 @@ ERROR_STAGE="dlt_ingest_traffic_citations"
 echo "==> 1c/10 dlt ingest somerville traffic citations"
 python dlt/somerville_traffic_citations_pipeline.py "$RUN_ID"
 
+# Step 1c2: dlt ingest Legistar (City Council matters, sponsors, events, items, votes; ORDERS 2026-12-21-yb-legistar).
+# Incremental on last-modified, plus a 60-day re-read of recent meetings' items and votes (~5 min a day).
+# Captured, not halting: a refusal by the city's CDN must not stop 311 and the rest; the run reports it.
+ERROR_STAGE="dlt_ingest_legistar"
+echo "==> 1c2/10 dlt ingest legistar (captured)"
+LEGISTAR_EXIT=0
+python dlt/somerville_legistar_pipeline.py "$RUN_ID" || LEGISTAR_EXIT=$?
+if [ "$LEGISTAR_EXIT" -ne 0 ]; then
+    FAILED_TESTS+="dlt ingest legistar failed (exit $LEGISTAR_EXIT): council data not refreshed today"$'\n'
+fi
+
+# Step 1c3: dbt seed (hand-kept reference data: councilors). Cheap; keeps a seed edit live the same day.
+ERROR_STAGE="dbt_seed"
+echo "==> 1c3/10 dbt seed"
+( cd dbt && dbt seed )
+
 # Step 1d: dbt snapshot — CP-12 311 status history (SCD2). The city publishes only the
 # current status and step 1 merges on id, so this is the only place history is kept.
 # Captured, not halting: a missed day loses that day's changes, it doesn't break the run.
@@ -146,8 +162,8 @@ fi
 
 # Step 2: dbt run bronze + gold
 ERROR_STAGE="dbt_run_bronze_gold"
-echo "==> 2/10 dbt run --select bronze gold"
-( cd dbt && dbt run --select bronze gold )
+echo "==> 2/10 dbt run --select bronze silver gold"
+( cd dbt && dbt run --select bronze silver gold )
 BRONZE_STATUS="success"
 GOLD_STATUS="success"
 
@@ -156,9 +172,9 @@ GOLD_STATUS="success"
 # was observed to trip the ERR trap on bash 5.x when the subshell exits
 # non-zero; the `|| ...` form is exempt from errexit per POSIX.
 ERROR_STAGE="dbt_test_bronze_gold"
-echo "==> 3/10 dbt test --select bronze gold (captured)"
+echo "==> 3/10 dbt test --select bronze silver gold (captured)"
 DBT_TEST_EXIT=0
-( cd dbt && dbt test --select bronze gold ) || DBT_TEST_EXIT=$?
+( cd dbt && dbt test --select bronze silver gold ) || DBT_TEST_EXIT=$?
 echo "    dbt test exit code: $DBT_TEST_EXIT"
 if [ "$DBT_TEST_EXIT" -ne 0 ]; then
     FAILED_TESTS+="$(python scripts/failing_tests.py dbt/target/run_results.json)"$'\n'

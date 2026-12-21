@@ -30,3 +30,40 @@ unit_tests:
         - {prop_id: "P2", ward: "2", site_address: "1 ELM ST", land_use_class: "exempt", use_description: null, stories: null, year_built: null, last_sale_date: null, last_sale_price: null, total_value: 0, quality: "suspect"}
         - {prop_id: "P3", ward: null, site_address: "2 ELM ST", land_use_class: "residential", use_description: null, stories: 2.5, year_built: 1910, last_sale_date: null, last_sale_price: 650000, total_value: 2, quality: "invalid"}
         - {prop_id: "P4", ward: null, site_address: "3 ELM ST", land_use_class: "mixed_use", use_description: "STORE/SHOP MDL-94", stories: 2.0, year_built: 1920, last_sale_date: null, last_sale_price: null, total_value: 2, quality: "ok"}
+
+  # ORDERS 2026-12-21-yb-legistar: matters keep the newest version; titles that name residents are removed.
+  - name: stg_legistar_matters_redaction_and_newest
+    model: stg_legistar_matters
+    given:
+      - input: ref('raw_legistar_matters')
+        rows:
+          - {matter_id: 1, matter_file: "26-0001", matter_title: "That the Director fix Elm St.", matter_type_name: "Order", matter_status_name: "In Committee", matter_body_id: 138, matter_body_name: "City Council", matter_intro_date: "2026-01-08T00:00:00", matter_agenda_date: null, matter_passed_date: null, matter_enactment_date: null, matter_enactment_number: null, matter_last_modified_utc: "2026-01-08T10:00:00", _extracted_at: "2026-01-09 00:00:00", _extracted_run_id: "R1"}
+          - {matter_id: 1, matter_file: "26-0001", matter_title: "That the Director fix Elm St.", matter_type_name: "Order", matter_status_name: "Approved", matter_body_id: 138, matter_body_name: "City Council", matter_intro_date: "2026-01-08T00:00:00", matter_agenda_date: null, matter_passed_date: "2026-01-22T00:00:00", matter_enactment_date: null, matter_enactment_number: null, matter_last_modified_utc: "2026-01-22T10:00:00", _extracted_at: "2026-01-23 00:00:00", _extracted_run_id: "R2"}
+          - {matter_id: 2, matter_file: "26-0002", matter_title: "Jane Resident, Pole sign at 1 Elm St.", matter_type_name: "License", matter_status_name: "Approved", matter_body_id: 138, matter_body_name: "City Council", matter_intro_date: "2026-01-08T00:00:00", matter_agenda_date: null, matter_passed_date: null, matter_enactment_date: null, matter_enactment_number: null, matter_last_modified_utc: "2026-01-08T10:00:00", _extracted_at: "2026-01-09 00:00:00", _extracted_run_id: "R1"}
+          - {matter_id: 3, matter_file: "26-0003", matter_title: "Requesting confirmation of the appointment of Jane Resident to the Board.", matter_type_name: "Mayor's Request", matter_status_name: "Approved", matter_body_id: 138, matter_body_name: "City Council", matter_intro_date: "2026-01-08T00:00:00", matter_agenda_date: null, matter_passed_date: null, matter_enactment_date: null, matter_enactment_number: null, matter_last_modified_utc: "2026-01-08T10:00:00", _extracted_at: "2026-01-09 00:00:00", _extracted_run_id: "R1"}
+          - {matter_id: 4, matter_file: "26-0004", matter_title: "Requesting an appropriation of $10,000 for parks.", matter_type_name: "Mayor's Request", matter_status_name: "Approved", matter_body_id: 138, matter_body_name: "City Council", matter_intro_date: null, matter_agenda_date: null, matter_passed_date: null, matter_enactment_date: null, matter_enactment_number: null, matter_last_modified_utc: "2026-01-08T10:00:00", _extracted_at: "2026-01-09 00:00:00", _extracted_run_id: "R1"}
+    expect:
+      rows:
+        - {matter_id: 1, matter_status: "Approved", passed_date: "2026-01-22", matter_title: "That the Director fix Elm St.", title_redacted: false, quality: "ok"}
+        - {matter_id: 2, matter_status: "Approved", passed_date: null, matter_title: null, title_redacted: true, quality: "ok"}
+        - {matter_id: 3, matter_status: "Approved", passed_date: null, matter_title: null, title_redacted: true, quality: "ok"}
+        - {matter_id: 4, matter_status: "Approved", passed_date: null, matter_title: "Requesting an appropriation of $10,000 for parks.", title_redacted: false, quality: "missing"}
+
+  # ORDERS 2026-12-21-yb-legistar: votes come from the newest read of each item, one per person, with the meeting.
+  - name: stg_legistar_votes_newest_read
+    model: stg_legistar_votes
+    given:
+      - input: ref('raw_legistar_votes')
+        rows:
+          - {vote_id: 10, vote_event_item_id: 100, vote_person_id: 198, vote_person_name: "Jesse Clingan", vote_value_name: "Absent", vote_last_modified_utc: "2026-12-18T10:00:00", _extracted_at: "2026-12-18 12:00:00", _extracted_run_id: "R1"}
+          - {vote_id: 10, vote_event_item_id: 100, vote_person_id: 198, vote_person_name: "Jesse Clingan", vote_value_name: "Aye", vote_last_modified_utc: "2026-12-21T10:00:00", _extracted_at: "2026-12-21 12:00:00", _extracted_run_id: "R2"}
+          - {vote_id: 11, vote_event_item_id: 100, vote_person_id: 199, vote_person_name: "Lance L. Davis", vote_value_name: "Aye", vote_last_modified_utc: "2026-12-21T10:00:00", _extracted_at: "2026-12-21 12:00:00", _extracted_run_id: "R2"}
+          - {vote_id: 12, vote_event_item_id: 999, vote_person_id: 199, vote_person_name: "Lance L. Davis", vote_value_name: "Nay", vote_last_modified_utc: "2026-12-21T10:00:00", _extracted_at: "2026-12-21 12:00:00", _extracted_run_id: "R2"}
+      - input: ref('raw_legistar_event_items')
+        rows:
+          - {event_item_id: 100, event_item_event_id: 4121, event_item_matter_id: 35000, event_item_action_name: "Approved", event_item_passed_flag_name: "Pass", event_item_last_modified_utc: "2026-12-21T10:00:00", _extracted_at: "2026-12-21 12:00:00"}
+    expect:
+      rows:
+        - {vote_id: 10, event_id: 4121, matter_id: 35000, person_id: 198, vote_value: "Aye", quality: "ok"}
+        - {vote_id: 11, event_id: 4121, matter_id: 35000, person_id: 199, vote_value: "Aye", quality: "ok"}
+        - {vote_id: 12, event_id: null, matter_id: null, person_id: 199, vote_value: "Nay", quality: "invalid"}

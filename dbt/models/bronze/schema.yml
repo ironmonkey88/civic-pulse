@@ -124,6 +124,42 @@ sources:
         description: |
           dlt append target for the assessor's use-code lookup (MassGIS L3 layer M274UC_LUT): use code to
           description, 658 rows. Loaded with the parcels, same run and cadence. ORDERS 2026-12-21-yb-assessor.
+      - name: raw_legistar_bodies_raw
+        description: |
+          dlt append target for the Legistar Web API bodies (https://webapi.legistar.com/v1/somervillema), full list each run.
+          Council and committees (32). Every load kept (R10). ORDERS 2026-12-21-yb-legistar.
+      - name: raw_legistar_persons_raw
+        description: |
+          dlt append target for the Legistar Web API persons (https://webapi.legistar.com/v1/somervillema), full list each run.
+          Every person Legistar knows (500): councilors, staff, members of other bodies. Contact fields are personal data for non-elected people; silver drops them. Every load kept (R10). ORDERS 2026-12-21-yb-legistar.
+      - name: raw_legistar_matters_raw
+        description: |
+          dlt append target for the Legistar Web API matters (https://webapi.legistar.com/v1/somervillema), incremental on MatterLastModifiedUtc.
+          One row per matter version read. Titles of some types name residents; silver removes them. Every load kept (R10). ORDERS 2026-12-21-yb-legistar.
+        loaded_at_field: _extracted_at
+        freshness:
+          warn_after: {count: 26, period: hour}
+          error_after: {count: 50, period: hour}
+      - name: raw_legistar_matter_sponsors_raw
+        description: |
+          dlt append target for the Legistar Web API matter_sponsors (https://webapi.legistar.com/v1/somervillema), per matter read.
+          Sponsors of each matter read this run (/matters/{id}/sponsors). Every load kept (R10). ORDERS 2026-12-21-yb-legistar.
+      - name: raw_legistar_events_raw
+        description: |
+          dlt append target for the Legistar Web API events (https://webapi.legistar.com/v1/somervillema), incremental on EventLastModifiedUtc, plus a 60-day window.
+          Meetings (/events): Council and committees. Every load kept (R10). ORDERS 2026-12-21-yb-legistar.
+        loaded_at_field: _extracted_at
+        freshness:
+          warn_after: {count: 26, period: hour}
+          error_after: {count: 50, period: hour}
+      - name: raw_legistar_event_items_raw
+        description: |
+          dlt append target for the Legistar Web API event_items (https://webapi.legistar.com/v1/somervillema), per event read.
+          Agenda items of each event read (/events/{id}/eventitems). Titles repeat matter titles. Every load kept (R10). ORDERS 2026-12-21-yb-legistar.
+      - name: raw_legistar_votes_raw
+        description: |
+          dlt append target for the Legistar Web API votes (https://webapi.legistar.com/v1/somervillema), per item read.
+          Roll-call votes of items with a pass/fail flag (/eventitems/{id}/votes). Every load kept (R10). ORDERS 2026-12-21-yb-legistar.
 
 models:
   - name: raw_311_requests
@@ -884,3 +920,417 @@ models:
         description: 'dlt load identifier -- retained for source-to-pipeline lineage.'
       - name: _dlt_id
         description: 'dlt row identifier -- retained for source-to-pipeline lineage.'
+
+  - name: raw_legistar_bodies
+    description: 'Bronze passthrough view over raw_legistar_bodies_raw: every load, every column as the API returns it.'
+    columns:
+      - name: body_id
+        description: 'Legistar field body_id as the API returns it.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: body_guid
+        description: 'Legistar field body_guid as the API returns it.'
+      - name: body_last_modified_utc
+        description: 'Legistar field body_last_modified_utc as the API returns it. UTC.'
+      - name: body_row_version
+        description: 'Legistar field body_row_version as the API returns it.'
+      - name: body_name
+        description: 'Legistar field body_name as the API returns it.'
+      - name: body_type_id
+        description: 'Legistar field body_type_id as the API returns it.'
+      - name: body_type_name
+        description: 'Legistar field body_type_name as the API returns it.'
+      - name: body_meet_flag
+        description: 'Legistar field body_meet_flag as the API returns it.'
+      - name: body_active_flag
+        description: 'Legistar field body_active_flag as the API returns it.'
+      - name: body_sort
+        description: 'Legistar field body_sort as the API returns it.'
+      - name: body_description
+        description: 'Legistar field body_description as the API returns it.'
+      - name: body_used_control_flag
+        description: 'Legistar field body_used_control_flag as the API returns it.'
+      - name: body_number_of_members
+        description: 'Legistar field body_number_of_members as the API returns it.'
+      - name: body_used_acting_flag
+        description: 'Legistar field body_used_acting_flag as the API returns it.'
+      - name: body_used_target_flag
+        description: 'Legistar field body_used_target_flag as the API returns it.'
+      - name: body_used_sponsor_flag
+        description: 'Legistar field body_used_sponsor_flag as the API returns it.'
+      - name: _extracted_at
+        description: 'When the run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) of the load.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'API collection the row came from.'
+      - name: _dlt_load_id
+        description: 'dlt lineage column.'
+      - name: _dlt_id
+        description: 'dlt lineage column.'
+
+  - name: raw_legistar_persons
+    description: 'Bronze passthrough view over raw_legistar_persons_raw: every load, every column as the API returns it.'
+    columns:
+      - name: person_id
+        description: 'Legistar field person_id as the API returns it.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: person_guid
+        description: 'Legistar field person_guid as the API returns it.'
+      - name: person_last_modified_utc
+        description: 'Legistar field person_last_modified_utc as the API returns it. UTC.'
+      - name: person_row_version
+        description: 'Legistar field person_row_version as the API returns it.'
+      - name: person_first_name
+        description: 'Legistar field person_first_name as the API returns it.'
+      - name: person_last_name
+        description: 'Legistar field person_last_name as the API returns it.'
+      - name: person_full_name
+        description: 'Legistar field person_full_name as the API returns it.'
+      - name: person_active_flag
+        description: 'Legistar field person_active_flag as the API returns it.'
+      - name: person_can_view_flag
+        description: 'Legistar field person_can_view_flag as the API returns it.'
+      - name: person_used_sponsor_flag
+        description: 'Legistar field person_used_sponsor_flag as the API returns it.'
+      - name: person_address1
+        description: 'Legistar field person_address1 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_city1
+        description: 'Legistar field person_city1 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_state1
+        description: 'Legistar field person_state1 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_zip1
+        description: 'Legistar field person_zip1 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_phone
+        description: 'Legistar field person_phone as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_fax
+        description: 'Legistar field person_fax as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_email
+        description: 'Legistar field person_email as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_www
+        description: 'Legistar field person_www as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_address2
+        description: 'Legistar field person_address2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_city2
+        description: 'Legistar field person_city2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_state2
+        description: 'Legistar field person_state2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_zip2
+        description: 'Legistar field person_zip2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_phone2
+        description: 'Legistar field person_phone2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_fax2
+        description: 'Legistar field person_fax2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_email2
+        description: 'Legistar field person_email2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: person_www2
+        description: 'Legistar field person_www2 as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: _extracted_at
+        description: 'When the run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) of the load.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'API collection the row came from.'
+      - name: _dlt_load_id
+        description: 'dlt lineage column.'
+      - name: _dlt_id
+        description: 'dlt lineage column.'
+
+  - name: raw_legistar_matters
+    description: 'Bronze passthrough view over raw_legistar_matters_raw: every load, every column as the API returns it.'
+    columns:
+      - name: matter_id
+        description: 'Legistar field matter_id as the API returns it.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: matter_guid
+        description: 'Legistar field matter_guid as the API returns it.'
+      - name: matter_last_modified_utc
+        description: 'Legistar field matter_last_modified_utc as the API returns it. UTC.'
+      - name: matter_row_version
+        description: 'Legistar field matter_row_version as the API returns it.'
+      - name: matter_file
+        description: 'Legistar field matter_file as the API returns it.'
+      - name: matter_title
+        description: 'Legistar field matter_title as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: matter_type_id
+        description: 'Legistar field matter_type_id as the API returns it.'
+      - name: matter_type_name
+        description: 'Legistar field matter_type_name as the API returns it.'
+      - name: matter_status_id
+        description: 'Legistar field matter_status_id as the API returns it.'
+      - name: matter_status_name
+        description: 'Legistar field matter_status_name as the API returns it.'
+      - name: matter_body_id
+        description: 'Legistar field matter_body_id as the API returns it.'
+      - name: matter_body_name
+        description: 'Legistar field matter_body_name as the API returns it.'
+      - name: matter_intro_date
+        description: 'Legistar field matter_intro_date as the API returns it.'
+      - name: matter_agenda_date
+        description: 'Legistar field matter_agenda_date as the API returns it.'
+      - name: matter_passed_date
+        description: 'Legistar field matter_passed_date as the API returns it.'
+      - name: matter_enactment_date
+        description: 'Legistar field matter_enactment_date as the API returns it.'
+      - name: matter_enactment_number
+        description: 'Legistar field matter_enactment_number as the API returns it.'
+      - name: matter_version
+        description: 'Legistar field matter_version as the API returns it.'
+      - name: matter_text2
+        description: 'Legistar field matter_text2 as the API returns it.'
+      - name: matter_agiloft_id
+        description: 'Legistar field matter_agiloft_id as the API returns it.'
+      - name: matter_restrict_view_via_web
+        description: 'Legistar field matter_restrict_view_via_web as the API returns it.'
+      - name: matter_reports
+        description: 'Legistar field matter_reports as the API returns it.'
+      - name: _extracted_at
+        description: 'When the run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) of the load.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'API collection the row came from.'
+      - name: _dlt_load_id
+        description: 'dlt lineage column.'
+      - name: _dlt_id
+        description: 'dlt lineage column.'
+      - name: matter_requester
+        description: 'Legistar field matter_requester as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: matter_notes
+        description: 'Legistar field matter_notes as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+
+  - name: raw_legistar_matter_sponsors
+    description: 'Bronze passthrough view over raw_legistar_matter_sponsors_raw: every load, every column as the API returns it.'
+    columns:
+      - name: matter_sponsor_id
+        description: 'Legistar field matter_sponsor_id as the API returns it.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: matter_sponsor_guid
+        description: 'Legistar field matter_sponsor_guid as the API returns it.'
+      - name: matter_sponsor_last_modified_utc
+        description: 'Legistar field matter_sponsor_last_modified_utc as the API returns it. UTC.'
+      - name: matter_sponsor_row_version
+        description: 'Legistar field matter_sponsor_row_version as the API returns it.'
+      - name: matter_sponsor_matter_id
+        description: 'Legistar field matter_sponsor_matter_id as the API returns it.'
+      - name: matter_sponsor_matter_version
+        description: 'Legistar field matter_sponsor_matter_version as the API returns it.'
+      - name: matter_sponsor_name_id
+        description: 'Legistar field matter_sponsor_name_id as the API returns it.'
+      - name: matter_sponsor_name
+        description: 'Legistar field matter_sponsor_name as the API returns it.'
+      - name: matter_sponsor_sequence
+        description: 'Legistar field matter_sponsor_sequence as the API returns it.'
+      - name: matter_sponsor_link_flag
+        description: 'Legistar field matter_sponsor_link_flag as the API returns it.'
+      - name: _extracted_at
+        description: 'When the run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) of the load.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'API collection the row came from.'
+      - name: _dlt_load_id
+        description: 'dlt lineage column.'
+      - name: _dlt_id
+        description: 'dlt lineage column.'
+
+  - name: raw_legistar_events
+    description: 'Bronze passthrough view over raw_legistar_events_raw: every load, every column as the API returns it.'
+    columns:
+      - name: event_id
+        description: 'Legistar field event_id as the API returns it.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: event_guid
+        description: 'Legistar field event_guid as the API returns it.'
+      - name: event_last_modified_utc
+        description: 'Legistar field event_last_modified_utc as the API returns it. UTC.'
+      - name: event_row_version
+        description: 'Legistar field event_row_version as the API returns it.'
+      - name: event_body_id
+        description: 'Legistar field event_body_id as the API returns it.'
+      - name: event_body_name
+        description: 'Legistar field event_body_name as the API returns it.'
+      - name: event_date
+        description: 'Legistar field event_date as the API returns it.'
+      - name: event_time
+        description: 'Legistar field event_time as the API returns it.'
+      - name: event_video_status
+        description: 'Legistar field event_video_status as the API returns it.'
+      - name: event_agenda_status_id
+        description: 'Legistar field event_agenda_status_id as the API returns it.'
+      - name: event_agenda_status_name
+        description: 'Legistar field event_agenda_status_name as the API returns it.'
+      - name: event_minutes_status_id
+        description: 'Legistar field event_minutes_status_id as the API returns it.'
+      - name: event_minutes_status_name
+        description: 'Legistar field event_minutes_status_name as the API returns it.'
+      - name: event_location
+        description: 'Legistar field event_location as the API returns it.'
+      - name: event_agenda_file
+        description: 'Legistar field event_agenda_file as the API returns it.'
+      - name: event_minutes_file
+        description: 'Legistar field event_minutes_file as the API returns it.'
+      - name: event_agenda_last_published_utc
+        description: 'Legistar field event_agenda_last_published_utc as the API returns it. UTC.'
+      - name: event_minutes_last_published_utc
+        description: 'Legistar field event_minutes_last_published_utc as the API returns it. UTC.'
+      - name: event_media
+        description: 'Legistar field event_media as the API returns it.'
+      - name: event_in_site_url
+        description: 'Legistar field event_in_site_url as the API returns it.'
+      - name: event_items
+        description: 'Legistar field event_items as the API returns it.'
+      - name: _extracted_at
+        description: 'When the run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) of the load.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'API collection the row came from.'
+      - name: _dlt_load_id
+        description: 'dlt lineage column.'
+      - name: _dlt_id
+        description: 'dlt lineage column.'
+      - name: event_comment
+        description: 'Legistar field event_comment as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+
+  - name: raw_legistar_event_items
+    description: 'Bronze passthrough view over raw_legistar_event_items_raw: every load, every column as the API returns it.'
+    columns:
+      - name: event_item_id
+        description: 'Legistar field event_item_id as the API returns it.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: event_item_guid
+        description: 'Legistar field event_item_guid as the API returns it.'
+      - name: event_item_last_modified_utc
+        description: 'Legistar field event_item_last_modified_utc as the API returns it. UTC.'
+      - name: event_item_row_version
+        description: 'Legistar field event_item_row_version as the API returns it.'
+      - name: event_item_event_id
+        description: 'Legistar field event_item_event_id as the API returns it.'
+      - name: event_item_agenda_sequence
+        description: 'Legistar field event_item_agenda_sequence as the API returns it.'
+      - name: event_item_video
+        description: 'Legistar field event_item_video as the API returns it.'
+      - name: event_item_roll_call_flag
+        description: 'Legistar field event_item_roll_call_flag as the API returns it.'
+      - name: event_item_flag_extra
+        description: 'Legistar field event_item_flag_extra as the API returns it.'
+      - name: event_item_title
+        description: 'Legistar field event_item_title as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: event_item_consent
+        description: 'Legistar field event_item_consent as the API returns it.'
+      - name: event_item_matter_attachments
+        description: 'Legistar field event_item_matter_attachments as the API returns it.'
+      - name: _extracted_at
+        description: 'When the run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) of the load.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'API collection the row came from.'
+      - name: _dlt_load_id
+        description: 'dlt lineage column.'
+      - name: _dlt_id
+        description: 'dlt lineage column.'
+      - name: event_item_minutes_sequence
+        description: 'Legistar field event_item_minutes_sequence as the API returns it.'
+      - name: event_item_agenda_number
+        description: 'Legistar field event_item_agenda_number as the API returns it.'
+      - name: event_item_video_index
+        description: 'Legistar field event_item_video_index as the API returns it.'
+      - name: event_item_version
+        description: 'Legistar field event_item_version as the API returns it.'
+      - name: event_item_minutes_note
+        description: 'Legistar field event_item_minutes_note as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: event_item_action_id
+        description: 'Legistar field event_item_action_id as the API returns it.'
+      - name: event_item_action_name
+        description: 'Legistar field event_item_action_name as the API returns it.'
+      - name: event_item_passed_flag
+        description: 'Legistar field event_item_passed_flag as the API returns it.'
+      - name: event_item_passed_flag_name
+        description: 'Legistar field event_item_passed_flag_name as the API returns it.'
+      - name: event_item_matter_id
+        description: 'Legistar field event_item_matter_id as the API returns it.'
+      - name: event_item_matter_guid
+        description: 'Legistar field event_item_matter_guid as the API returns it.'
+      - name: event_item_matter_file
+        description: 'Legistar field event_item_matter_file as the API returns it.'
+      - name: event_item_matter_type
+        description: 'Legistar field event_item_matter_type as the API returns it.'
+      - name: event_item_matter_status
+        description: 'Legistar field event_item_matter_status as the API returns it.'
+      - name: event_item_action_text
+        description: 'Legistar field event_item_action_text as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+      - name: event_item_agenda_note
+        description: 'Legistar field event_item_agenda_note as the API returns it. May name private residents or hold contact details: never past bronze as is.'
+
+  - name: raw_legistar_votes
+    description: 'Bronze passthrough view over raw_legistar_votes_raw: every load, every column as the API returns it.'
+    columns:
+      - name: vote_id
+        description: 'Legistar field vote_id as the API returns it.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: vote_guid
+        description: 'Legistar field vote_guid as the API returns it.'
+      - name: vote_last_modified_utc
+        description: 'Legistar field vote_last_modified_utc as the API returns it. UTC.'
+      - name: vote_row_version
+        description: 'Legistar field vote_row_version as the API returns it.'
+      - name: vote_person_id
+        description: 'Legistar field vote_person_id as the API returns it.'
+      - name: vote_person_name
+        description: 'Legistar field vote_person_name as the API returns it.'
+      - name: vote_value_id
+        description: 'Legistar field vote_value_id as the API returns it.'
+      - name: vote_value_name
+        description: 'Legistar field vote_value_name as the API returns it.'
+      - name: vote_sort
+        description: 'Legistar field vote_sort as the API returns it.'
+      - name: vote_result
+        description: 'Legistar field vote_result as the API returns it.'
+      - name: vote_event_item_id
+        description: 'Legistar field vote_event_item_id as the API returns it.'
+      - name: _extracted_at
+        description: 'When the run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) of the load.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'API collection the row came from.'
+      - name: _dlt_load_id
+        description: 'dlt lineage column.'
+      - name: _dlt_id
+        description: 'dlt lineage column.'

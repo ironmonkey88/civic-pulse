@@ -973,3 +973,55 @@ models:
       - name: weight_strategy
         data_type: VARCHAR
         description: '**RESERVED, NULL TODAY.** Names the weighting strategy applied to the row when populated (e.g. `raked_age_ward_2020_acs`). Companion to silver.stg_happiness_survey.weight. See docs/limitations/survey-gold-unweighted.md.'
+
+  - name: dim_councilor
+    description: |
+      Gold dimension: one row per sitting city councilor (2026 term), from seed `councilors`, checked against
+      Legistar persons (name_matches_legistar). ORDERS 2026-12-21-yb-legistar.
+    columns:
+      - name: councilor_id
+        data_type: VARCHAR
+        description: 'Surrogate key: md5 of person_id and term start.'
+        data_tests: [not_null, unique]
+      - name: person_id
+        data_type: INTEGER
+        description: 'Legistar PersonId; joins to stg_legistar_votes and stg_legistar_sponsors.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_legistar_persons')
+                field: person_id
+      - name: full_name
+        data_type: VARCHAR
+        description: 'Name as the city council page shows it.'
+      - name: legistar_full_name
+        data_type: VARCHAR
+        description: 'Name as Legistar shows it.'
+      - name: name_matches_legistar
+        data_type: BOOLEAN
+        description: 'True when the two names are identical.'
+      - name: seat
+        data_type: VARCHAR
+        description: 'ward or at_large.'
+      - name: ward
+        data_type: VARCHAR
+        description: 'Ward 1-7 for a ward seat; null for at large.'
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ward')
+                field: ward
+      - name: seat_label
+        data_type: VARCHAR
+        description: 'Ward N or At large, for display.'
+      - name: office
+        data_type: VARCHAR
+        description: 'President or Vice President, else null.'
+      - name: term_start_date
+        data_type: DATE
+        description: 'Start of the term (2026-01-02 organizational meeting).'
+      - name: source
+        data_type: VARCHAR
+        description: 'Where the seed row was read.'
+

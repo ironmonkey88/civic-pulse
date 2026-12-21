@@ -1,0 +1,28 @@
+version: 2
+
+seeds:
+  - name: councilors
+    description: |
+      Hand-kept: the sitting City Council (2026 term) from the city council page
+      (somervillema.gov/departments/city-council, read 2026-12-21), with each councilor's Legistar PersonId.
+      Matches the ward list Gordon gave in ORDERS 2026-12-20-yb-council. Update when the Council changes.
+    columns:
+      - name: person_id
+        description: 'Legistar PersonId of the councilor.'
+        data_tests: [not_null, unique]
+      - name: full_name
+        description: 'Name as the city council page shows it.'
+      - name: seat
+        description: 'ward or at_large.'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['ward', 'at_large']
+      - name: ward
+        description: 'Ward 1-7 for a ward seat; empty for at large.'
+      - name: office
+        description: 'President or Vice President of the Council, else empty.'
+      - name: term_start_date
+        description: 'Start of the term: the 2026-01-02 organizational meeting (Legistar event 3949).'
+      - name: source
+        description: 'Where the row was read, and when.'

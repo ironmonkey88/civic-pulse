@@ -5,7 +5,7 @@ src_citations,Traffic citations,City of Somerville (SODA),open data,loaded,Month
 src_permits,Permits and licenses,City of Somerville (SODA),open data,blocked,Live dataset nneb-s3f7 (order yb-permits)
 src_glance,Somerville at a glance,City of Somerville,open data,loaded,
 src_survey,Happiness survey,City of Somerville,open data,loaded,
-src_legistar,Legistar (matters sponsors votes minutes),City Clerk,public record,ordered,Public API (yb-council)
+src_legistar,Legistar (matters sponsors votes minutes),City Clerk,public record,built,Public API; built 2026-12-21 (yb-legistar)
 src_granicus,Council meeting video,Granicus / City TV,public record,ordered,Captions to check
 src_newsletters,Councilor newsletters,Each councilor,publications,ordered,Ben Wheeler; Jon Link; Ninja finding the rest
 src_budget,City budget book,City of Somerville,publication,ordered,Turn into tables
