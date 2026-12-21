@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ontology · How it is built · Civic Pulse</title>
+<link rel="stylesheet" href="build.css">
+</head>
+<body><div class="wrap">
+<h1>Ontology</h1>
+<p class="sub">The kinds of civic things Civic Pulse deals in, what each word means, how they link, and where each one really lives.</p>
+<nav><a href="./">How it is built</a><a href="measures.html">Measures</a><a href="../knowledge-map/">Knowledge Production Map</a><a href="/erd">ERD</a></nav>
+<p class="note" id="gen"></p>
+
+<h2>What this models</h2>
+<p id="eoi"></p>
+
+<h2>The map</h2>
+<p class="note">Each box is a kind of thing; a line is a link from the list below. Grey boxes have no home in the warehouse yet. Tap a box to jump to it.</p>
+<div class="diagram" id="diagram"></div>
+
+<h2>Words</h2>
+<div class="scroll"><table id="gloss"></table></div>
+
+<h2>Kinds and where they live</h2>
+<div class="filters" id="layers"></div>
+<div class="scroll"><table id="kinds"></table></div>
+
+<h2>How they link</h2>
+<div class="scroll"><table id="rels"></table></div>
+
+<h2>Rules</h2>
+<ul class="r" id="rules"></ul>
+
+<h2>Who reads what</h2>
+<div class="scroll"><table id="views"></table></div>
+
+<h2>Open questions</h2>
+<ol class="q" id="oq"></ol>
+<p class="note" id="findings"></p>
+
+<p class="note">Source: <code>model/ontology.yaml</code> in the civic-pulse repo, checked and turned into this page by <code>scripts/build_model.py</code>. Change the YAML, not this page.</p>
+</div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('model.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('model.json '+r.status);return r.json()}).then(m=>{
+ const K=Object.fromEntries(m.kinds.map(k=>[k.id,k]));
+ document.getElementById('gen').textContent=`Model version ${m.version}, updated ${m.updated}; built ${m.generated_at.slice(0,16).replace('T',' ')} UTC.`;
+ document.getElementById('eoi').textContent=m.entity_of_interest;
+
+ // diagram: application kinds in a ring around Ward
+ const app=m.kinds.filter(k=>k.layer==='application');
+ const W=1000,H=640,cx=W/2,cy=H/2,bw=132,bh=34;
+ const pos={};const hub='Ward';const ring=app.filter(k=>k.id!==hub);
+ pos[hub]=[cx,cy];
+ // even spacing along a rectangle's edge, so no two boxes crowd at the top
+ const x0=bw/2+14,y0=bh/2+14,rw=W-2*x0,rh=H-2*y0,per=2*(rw+rh);
+ ring.forEach((k,i)=>{let d=per*(i+0.5)/ring.length,x,y;
+  if(d<rw){x=x0+d;y=y0}else if((d-=rw)<rh){x=x0+rw;y=y0+d}else if((d-=rh)<rw){x=x0+rw-d;y=y0+rh}else{d-=rw;x=x0;y=y0+rh-d}
+  pos[k.id]=[x,y]});
+ const home=k=>{const d=k.in_data||{};return d.table||d.view||d.file||d.none};
+ let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the kinds and their links">`;
+ m.relationships.forEach(r=>{const a=pos[r.from],b=pos[r.to];if(!a||!b)return;
+  svg+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#c3ccd8" stroke-width="1.2"><title>${esc(K[r.from].label+' '+r.rel+' '+K[r.to].label)}</title></line>`});
+ app.forEach(k=>{const [x,y]=pos[k.id];const has=home(k);
+  svg+=`<a href="#k-${k.id}"><rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="8" fill="${k.id===hub?'#1c458f':has?'#fff':'#eef1f5'}" stroke="${has?'#1c458f':'#8a94a6'}" stroke-dasharray="${has?'':'4 3'}"/>
+  <text x="${x}" y="${y+4}" text-anchor="middle" font-size="12.5" font-family="system-ui,sans-serif" fill="${k.id===hub?'#fff':has?'#14213d':'#5c6b80'}">${esc(k.label)}</text></a>`});
+ document.getElementById('diagram').innerHTML=svg+'</svg>';
+
+ document.getElementById('gloss').innerHTML='<tr><th>Word</th><th>Means</th><th>Not to be confused with</th><th>Source</th></tr>'+
+  m.glossary.map(g=>`<tr><td class="kind">${esc(g.term)}</td><td>${esc(g.meaning)}</td><td>${esc(g.not)}</td><td class="lay">${esc(g.tag)}</td></tr>`).join('');
+
+ let lay='application';
+ const where=k=>{const d=k.in_data||{};const p=[];
+  if(d.table)p.push(`<code>${esc(d.table)}</code>`);
+  if(d.view)p.push(`view <code>${esc(d.view)}</code>`);
+  if(d.file)p.push(`<code>${esc(d.file)}</code>`);
+  if(d.source)p.push(`source <code>${esc(d.source)}</code> <span class="pill ${esc(d.source_status)}">${esc(d.source_status)}</span>`);
+  if(d.none)p.push(`<i>${esc(d.none)}</i>`);
+  if(!home(k))p.push('<span class="err">no home yet</span>');
+  return p.join('<br>')};
+ const drawKinds=()=>{
+  const ls=['application','storage','presentation'];
+  document.getElementById('layers').innerHTML=ls.map(l=>`<button class="${l===lay?'on':''}" data-l="${l}">${l} (${m.kinds.filter(k=>k.layer===l).length})</button>`).join('');
+  document.getElementById('kinds').innerHTML='<tr><th>Kind</th><th>What it is</th><th>Told apart by</th><th>Lives in</th><th>Watch out</th></tr>'+
+   m.kinds.filter(k=>k.layer===lay).map(k=>`<tr id="k-${k.id}"><td class="kind">${esc(k.label)}<div class="lay">${esc(k.nature)}${k.upper?' · '+esc(k.upper):''}</div></td><td>${esc(k.definition)} <span class="lay">${esc(k.tag)}</span></td><td>${esc(k.identity)}</td><td>${where(k)}</td><td>${(k.pitfalls||[]).map(esc).join('<br>')}</td></tr>`).join('');
+ };
+ document.getElementById('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lay=b.dataset.l;drawKinds()}});
+ drawKinds();
+ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#k-')&&lay!=='application'){lay='application';drawKinds();document.querySelector(location.hash)?.scrollIntoView()}});
+
+ document.getElementById('rels').innerHTML='<tr><th>A…</th><th>…</th><th>…a</th><th>How many</th><th>Notes</th></tr>'+
+  m.relationships.map(r=>`<tr><td>${esc(K[r.from].label)}</td><td><i>${esc(r.rel)}</i></td><td>${esc(K[r.to].label)}</td><td>${esc(r.card)}</td><td>${esc(r.notes)}</td></tr>`).join('');
+ document.getElementById('rules').innerHTML=m.rules.map(r=>`<li><b>${esc(r.id)}</b> ${esc(r.text)} <span class="lay">${esc(r.tag)}</span></li>`).join('');
+ document.getElementById('views').innerHTML='<tr><th>Who</th><th>Wants to know</th><th>Reads</th></tr>'+
+  m.views.map(v=>`<tr><td>${esc(v.stakeholder)}</td><td>${esc(v.concern)}</td><td>${esc(v.view)}</td></tr>`).join('');
+ document.getElementById('oq').innerHTML=m.open_questions.map(q=>`<li>${esc(q)}</li>`).join('');
+ if(m.findings.length)document.getElementById('findings').textContent='Build findings: '+m.findings.join('; ')+'.';
+}).catch(e=>{document.getElementById('gen').innerHTML='<span class="err">Could not load the model: '+esc(e.message)+'</span>'});
+</script>
+<script src="/_admin/link.js" defer></script>
+</body>
+</html>

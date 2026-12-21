@@ -309,6 +309,17 @@ Note on activation timing: settings are re-read per tool call, so editing `setti
 
 ---
 
+## The model (ontology + measures)
+
+`model/ontology.yaml` is the one source for Civic Pulse's domain ontology (kinds of civic things, words, links, rules,
+open questions); measures are defined once in `semantics/views/*.view.yml`, and `model/semantics.yaml` adds each
+measure's plain label and words to avoid (Gordon 2026-12-21: build pages like the race analyzer's). **Read it before
+adding a source, a gold table, a measure or a page, and update it in the same change.** Then run
+`python3 scripts/build_model.py --rosetta <The-Wong-Way>/projects/project-somerville-civic-analytics-semantics.md`:
+it fails if anything the model names doesn't exist (and if a semantic view has no kind), writes
+`portal/admin/build/model.json` (read by `/admin/build/model.html` and `measures.html`), and regenerates the Rosetta
+file in The-Wong-Way. Commit the JSON with the change. Never edit model.json or the Rosetta file by hand.
+
 ## Read the Data First
 
 **Before writing any dbt model columns**, query the actual source data on EC2:

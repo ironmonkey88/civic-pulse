@@ -1,0 +1,58 @@
+# Civic Pulse: SEMANTIC LAYER notes (words and conventions on top of the measures).
+# The measures themselves are defined once, in semantics/views/*.view.yml (R2): name, type, expression,
+# filters, description. The build reads them all; this file only adds what those files don't carry:
+#   label  - the one plain-English name a page or brief should use
+#   avoid  - words that have caused, or would cause, a wrong reading
+#   grain  - the ontology kind the measure counts (defaults to the view's kind)
+# An id here must be <view>.<measure> and must exist; the build fails otherwise.
+
+version: 1
+updated: 2026-12-21
+
+conventions:
+  - id: c.ward
+    text: "By ward means wards 1-7; rows with no ward are reported as their own line (R1)."
+  - id: c.asof
+    text: "Every number is as of the last pipeline run; pages show that date (R8)."
+  - id: c.year
+    text: "Years are calendar years unless a page says fiscal year (the budget is July-June)."
+  - id: c.median
+    text: "Typical = median. A mean is called 'average' and used only where the page says why."
+
+measures:
+  - id: requests.total_requests
+    label: 311 requests
+    avoid: [complaints, calls]
+  - id: requests.open_requests
+    label: open 311 requests
+    avoid: [backlog (implies they are late)]
+  - id: crime.total_incidents
+    label: crime incidents
+    avoid: [crimes, arrests, calls]
+  - id: crime.incidents_with_ward
+    label: crime incidents with a ward
+  - id: crime.incidents_with_date
+    label: crime incidents with a date
+  - id: citations.citation_count
+    label: citation violations
+    avoid: [tickets (one ticket can carry several violations, R3)]
+  - id: permits.permit_count
+    label: permit applications
+    avoid: [permits issued]
+  - id: permits.issued_permit_count
+    label: permits issued
+  - id: permits.total_issued_permit_value
+    label: value of issued permits (USD)
+    avoid: [construction spending, investment]
+  - id: happiness_survey.total_respondents
+    label: survey respondents
+    avoid: [residents surveyed (summed across questions it counts people more than once, R5)]
+  - id: happiness_survey.mean_score_overall
+    label: average score (1-5)
+    avoid: [happiness, satisfaction rate]
+  - id: happiness_survey.pct_top_two_box
+    label: share answering 4 or 5
+    avoid: [percent happy]
+  - id: somerville_kpis.latest_value_for_topic
+    label: highest value for the topic
+    avoid: [latest value (it is the maximum, not the most recent year)]

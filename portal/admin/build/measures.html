@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measures · How it is built · Civic Pulse</title>
+<link rel="stylesheet" href="build.css">
+</head>
+<body><div class="wrap">
+<h1>Measures</h1>
+<p class="sub">Every number Civic Pulse reports, defined once. Pages, boards and briefs use these names and these formulas, nothing else (rule R2).</p>
+<nav><a href="./">How it is built</a><a href="model.html">Ontology</a><a href="../knowledge-map/">Knowledge Production Map</a><a href="/metrics">Metrics page</a></nav>
+<p class="note" id="gen"></p>
+
+<h2>House rules for numbers</h2>
+<ul class="r" id="conv"></ul>
+
+<h2>All measures</h2>
+<input class="search" id="q" type="search" placeholder="Search: rats, permits, ward, survey…">
+<div class="filters" id="topics"></div>
+<p class="note" id="count"></p>
+<div id="list"></div>
+
+<p class="note">Formulas and definitions come from <code>semantics/views/*.view.yml</code>; plain-English labels and words to avoid from <code>model/semantics.yaml</code>. Both are checked by <code>scripts/build_model.py</code>. A measure without a label shows its code name until one is agreed.</p>
+</div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GH='https://github.com/ironmonkey88/civic-pulse/blob/main/';
+fetch('model.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('model.json '+r.status);return r.json()}).then(m=>{
+ const K=Object.fromEntries(m.kinds.map(k=>[k.id,k.label]));
+ document.getElementById('gen').textContent=`${m.measures.length} measures across ${m.topics.length} topics (${m.dimension_count} dimensions to slice them by); built ${m.generated_at.slice(0,16).replace('T',' ')} UTC.`;
+ document.getElementById('conv').innerHTML=m.conventions.map(c=>`<li>${esc(c.text)}</li>`).join('');
+ const T=['all',...m.topics.map(t=>t.name)];let t='all',q='';
+ const draw=()=>{
+  document.getElementById('topics').innerHTML=T.map(x=>`<button class="${x===t?'on':''}" data-t="${x}">${esc(x.replace(/_/g,' '))}</button>`).join('');
+  const L=m.measures.filter(x=>(t==='all'||x.topics.includes(t))&&(!q||[x.label,x.id,x.definition,x.expr,(x.avoid||[]).join(' '),K[x.grain]].join(' ').toLowerCase().includes(q)));
+  document.getElementById('count').textContent=`Showing ${L.length} of ${m.measures.length}.`;
+  document.getElementById('list').innerHTML=L.map(x=>`<div class="mcard" id="${esc(x.id)}">
+   <h3>${esc(x.label)}${x.labelled?'':' <span class="lay">(no agreed label yet)</span>'}</h3>
+   <div class="id">${esc(x.id)} · ${esc(x.type)} · counts: ${esc(K[x.grain]||x.grain||'?')} · topics: ${esc(x.topics.join(', ')||'none')}</div>
+   <p>${esc(x.definition)}</p>
+   ${x.expr?`<p>Formula: <code>${esc(x.expr)}</code></p>`:''}
+   ${x.filters.length?`<p>Only rows where: <code>${x.filters.map(esc).join('</code> and <code>')}</code></p>`:''}
+   ${x.avoid.length?`<p class="avoid">Don't call it: ${x.avoid.map(esc).join('; ')}</p>`:''}
+   <p class="lay">Table <code>${esc(x.table)}</code> · defined in <a href="${GH+esc(x.file)}" target="_blank" rel="noopener">${esc(x.file)}</a></p>
+  </div>`).join('');
+ };
+ document.getElementById('topics').addEventListener('click',e=>{const b=e.target.closest('button');if(b){t=b.dataset.t;draw()}});
+ document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();draw()});
+ draw();
+}).catch(e=>{document.getElementById('gen').innerHTML='<span class="err">Could not load the measures: '+esc(e.message)+'</span>'});
+</script>
+<script src="/_admin/link.js" defer></script>
+</body>
+</html>

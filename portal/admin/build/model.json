@@ -1,0 +1,1363 @@
+{
+ "generated_at": "2026-12-21T20:28:00+00:00",
+ "version": 1,
+ "updated": "2026-12-21",
+ "entity_of_interest": "The city of Somerville as residents and their elected officials experience it: what people ask the city for, what happens on their streets, what gets built, how they feel about living here, and what their councilors decide. The model serves one question first: what is happening in my ward, and is it getting better or worse? Its first reader is Ward councilor Ben Wheeler (outcome: Gordon is his personal analyst); then residents, other councilors and the mayor's office. [GORDON 2026-11-21]",
+ "glossary": [
+  {
+   "term": "Ward",
+   "meaning": "One of Somerville's 7 electoral districts, numbered 1 to 7. Each elects one ward councilor.",
+   "not": "Precinct (wards split into precincts; not modelled yet). Neighborhood (informal, crosses wards).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "311 request",
+   "meaning": "A request a resident (or city staff) logs with the city's 311 service, by phone, app or web.",
+   "not": "A complaint (many requests are information asks or service orders, not complaints).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "Request type",
+   "meaning": "The city's own category for a 311 request (e.g. rats, potholes, trash).",
+   "not": "Department (a type is routed to one, but they are different lists).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "Crime incident",
+   "meaning": "A police incident report from the city's open-data feed.",
+   "not": "An arrest, or a dispatch call (police dispatch calls are a separate source, src_cad).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "Traffic citation",
+   "meaning": "A ticket a police officer issues for a moving violation. One ticket can carry several violations.",
+   "not": "A parking ticket (issued by Traffic and Parking, not in the data).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "Permit",
+   "meaning": "An application to the Inspectional Services Division to build, alter or use a property; most are issued.",
+   "not": "A license (business licenses are another feed).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "Happiness Survey",
+   "meaning": "The city's resident wellbeing survey, run every two years since 2011; published as averages per question, not individual answers.",
+   "not": "Other city surveys (src_city_surveys).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "City indicator",
+   "meaning": "A citywide yearly number from \"Somerville at a Glance\" (population, rents, jobs...).",
+   "not": "A KPI the city has set a target for (most indicators have no target).",
+   "tag": "[INFERRED]"
+  },
+  {
+   "term": "Data source",
+   "meaning": "One published dataset or record the city (or someone else) keeps that we load or could load.",
+   "not": "A table (one source can land as several tables).",
+   "tag": "[GORDON 2026-12-20]"
+  },
+  {
+   "term": "Knowledge product",
+   "meaning": "Something a person reads or uses to make a decision (a brief, a councilor view, a map), built from sources.",
+   "not": "A dashboard page (a page is one view of a product).",
+   "tag": "[GORDON 2026-12-20]"
+  },
+  {
+   "term": "Councilor",
+   "meaning": "An elected member of the City Council, either for one ward or at large.",
+   "not": "Alderman (the old title, changed in 2018).",
+   "tag": "[INFERRED]"
+  }
+ ],
+ "kinds": [
+  {
+   "id": "City",
+   "label": "City",
+   "nature": "thing",
+   "upper": "place",
+   "identity": "one instance: Somerville, MA",
+   "definition": "The municipality; citywide figures (indicators, survey city rows) belong to it.",
+   "in_data": {
+    "none": "one instance; no table needed"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Ward",
+   "label": "Ward",
+   "nature": "thing",
+   "upper": "place",
+   "identity": "ward number 1-7",
+   "definition": "An electoral district of the city with its own councilor; the main unit residents and councilors compare.",
+   "in_data": {
+    "table": "main_gold.dim_ward",
+    "view": "wards",
+    "source": "src_wards",
+    "table_file": "dbt/models/gold/dim_ward.sql",
+    "source_status": "loaded",
+    "source_name": "Ward boundaries"
+   },
+   "pitfalls": [
+    "Rows with no ward (NULL, or CAM for Cambridge-side addresses) are a group of their own, never dropped silently (R1)."
+   ],
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Day",
+   "label": "Day",
+   "nature": "value",
+   "upper": "time",
+   "identity": "calendar date",
+   "definition": "A calendar day, with week, month, year and weekday for grouping.",
+   "in_data": {
+    "table": "main_gold.dim_date",
+    "view": "dates",
+    "table_file": "dbt/models/gold/dim_date.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "ServiceRequest",
+   "label": "311 request",
+   "nature": "event",
+   "upper": "event",
+   "identity": "311 request id (source id)",
+   "definition": "One request logged with 311, with when it was opened, its type, its status and its ward.",
+   "in_data": {
+    "table": "main_gold.fct_311_requests",
+    "view": "requests",
+    "source": "src_311",
+    "table_file": "dbt/models/gold/fct_311_requests.sql",
+    "source_status": "loaded",
+    "source_name": "311 service requests"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "RequestType",
+   "label": "Request type",
+   "nature": "value",
+   "upper": "concept",
+   "identity": "request_type_id",
+   "definition": "The city's category for a request.",
+   "in_data": {
+    "table": "main_gold.dim_request_type",
+    "view": "request_types",
+    "table_file": "dbt/models/gold/dim_request_type.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "RequestStatus",
+   "label": "Request status",
+   "nature": "value",
+   "upper": "concept",
+   "identity": "status_id",
+   "definition": "Where a request stands (open, closed, ...).",
+   "in_data": {
+    "table": "main_gold.dim_status",
+    "view": "statuses",
+    "table_file": "dbt/models/gold/dim_status.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "StatusChange",
+   "label": "Status change",
+   "nature": "event",
+   "upper": "event",
+   "identity": "request id + time of change",
+   "definition": "A request moving from one status to another; how long a request took is read from these.",
+   "in_data": {
+    "table": "main_gold.fct_311_status_history",
+    "table_file": "dbt/models/gold/fct_311_status_history.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "CrimeIncident",
+   "label": "Crime incident",
+   "nature": "event",
+   "upper": "event",
+   "identity": "incident_id",
+   "definition": "One police incident report.",
+   "in_data": {
+    "table": "main_gold.fct_crime_incidents",
+    "view": "crime",
+    "source": "src_crime",
+    "table_file": "dbt/models/gold/fct_crime_incidents.sql",
+    "source_status": "loaded",
+    "source_name": "Crime incidents"
+   },
+   "pitfalls": [
+    "About 12.5% of incidents are sensitive and published with no date; about 13% have no ward (R4)."
+   ],
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Offense",
+   "label": "Offense",
+   "nature": "value",
+   "upper": "concept",
+   "identity": "offense code",
+   "definition": "The kind of crime recorded on an incident (39 codes today).",
+   "in_data": {
+    "table": "main_gold.dim_offense_code",
+    "view": "offense_codes",
+    "table_file": "dbt/models/gold/dim_offense_code.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "OffenseCategory",
+   "label": "Offense category",
+   "nature": "value",
+   "upper": "concept",
+   "identity": "category name",
+   "definition": "The four broad groups the offenses roll up to.",
+   "in_data": {
+    "table": "main_gold.dim_offense_category",
+    "view": "offense_categories",
+    "table_file": "dbt/models/gold/dim_offense_category.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Citation",
+   "label": "Traffic citation",
+   "nature": "event",
+   "upper": "event",
+   "identity": "citation number root (the suffix numbers the violations on one ticket)",
+   "definition": "One violation on a traffic ticket.",
+   "in_data": {
+    "table": "main_gold.fct_citations",
+    "view": "citations",
+    "source": "src_citations",
+    "table_file": "dbt/models/gold/fct_citations.sql",
+    "source_status": "loaded",
+    "source_name": "Traffic citations"
+   },
+   "pitfalls": [
+    "A row is a violation, not a ticket: 67,311 rows = 61,603 tickets. Count tickets on the root number (R3)."
+   ],
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Permit",
+   "label": "Permit",
+   "nature": "event",
+   "upper": "event",
+   "identity": "permit_id",
+   "definition": "One permit application, with its type, status, value, address and ward.",
+   "in_data": {
+    "table": "main_gold.fct_permits",
+    "view": "permits",
+    "source": "src_permits",
+    "table_file": "dbt/models/gold/fct_permits.sql",
+    "source_status": "blocked",
+    "source_name": "Permits and licenses"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Property",
+   "label": "Property",
+   "nature": "thing",
+   "upper": "place",
+   "identity": "UNKNOWN (an address string today; an assessor parcel id later)",
+   "definition": "A lot or building in the city. Permits name its address; the vacancy report and property viewer need it as a thing of its own.",
+   "in_data": {
+    "source": "src_assessor",
+    "source_status": "idea",
+    "source_name": "Assessor property records"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "SurveyWave",
+   "label": "Survey wave",
+   "nature": "event",
+   "upper": "event",
+   "identity": "survey_wave_id (survey year)",
+   "definition": "One running of the Happiness Survey.",
+   "in_data": {
+    "table": "main_gold.dim_survey_wave",
+    "view": "survey_waves",
+    "source": "src_survey",
+    "table_file": "dbt/models/gold/dim_survey_wave.sql",
+    "source_status": "loaded",
+    "source_name": "Happiness survey"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "SurveyQuestion",
+   "label": "Survey question",
+   "nature": "value",
+   "upper": "concept",
+   "identity": "survey_question_id",
+   "definition": "A question asked in several waves on a 1-5 scale (8 kept today).",
+   "in_data": {
+    "table": "main_gold.dim_survey_question",
+    "view": "survey_questions",
+    "table_file": "dbt/models/gold/dim_survey_question.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "SurveyResult",
+   "label": "Survey result",
+   "nature": "event",
+   "upper": "event",
+   "identity": "wave + question + group (city, ward or other split)",
+   "definition": "The published answer to one question in one wave for one group of residents: how many answered and the average score.",
+   "in_data": {
+    "table": "main_gold.fct_happiness_survey",
+    "view": "happiness_survey",
+    "table_file": "dbt/models/gold/fct_happiness_survey.sql"
+   },
+   "pitfalls": [
+    "Respondents summed across questions count the same people once per question (R5)."
+   ],
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "CityIndicator",
+   "label": "City indicator",
+   "nature": "event",
+   "upper": "event",
+   "identity": "topic + year",
+   "definition": "One yearly value of one citywide number.",
+   "in_data": {
+    "table": "main_gold.fct_somerville_kpi",
+    "view": "somerville_kpis",
+    "source": "src_glance",
+    "table_file": "dbt/models/gold/fct_somerville_kpi.sql",
+    "source_status": "loaded",
+    "source_name": "Somerville at a glance"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "IndicatorTopic",
+   "label": "Indicator topic",
+   "nature": "value",
+   "upper": "concept",
+   "identity": "topic name",
+   "definition": "What a city indicator measures (population, median rent...).",
+   "in_data": {
+    "table": "main_gold.dim_kpi_topic",
+    "table_file": "dbt/models/gold/dim_kpi_topic.sql"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Councilor",
+   "label": "Councilor",
+   "nature": "role",
+   "upper": "person",
+   "identity": "UNKNOWN (Legistar person id when src_legistar loads)",
+   "definition": "A person serving on the City Council for a term, for one ward or at large.",
+   "in_data": {
+    "source": "src_legistar",
+    "source_status": "ordered",
+    "source_name": "Legistar (matters sponsors votes minutes)"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "Resident",
+   "label": "Resident",
+   "nature": "role",
+   "upper": "person",
+   "identity": "none (never identified, R6)",
+   "definition": "A person who lives in the city. They appear only in counts and averages, never as a row.",
+   "in_data": {
+    "none": "by design (R6): never stored as a row"
+   },
+   "tag": "[INFERRED]",
+   "layer": "application"
+  },
+  {
+   "id": "DataSource",
+   "label": "Data source",
+   "nature": "document",
+   "upper": "document",
+   "identity": "source_id (src_*)",
+   "definition": "A dataset or record we load or could load, with its status (loaded, ordered, blocked, idea).",
+   "in_data": {
+    "file": "portal/admin/knowledge-map/sources.csv"
+   },
+   "tag": "[GORDON 2026-12-20]",
+   "layer": "application"
+  },
+  {
+   "id": "KnowledgeProduct",
+   "label": "Knowledge product",
+   "nature": "document",
+   "upper": "document",
+   "identity": "product_id (kp_*)",
+   "definition": "Something a person reads or uses to decide, built from sources, for a named reader.",
+   "in_data": {
+    "file": "portal/admin/knowledge-map/products.csv"
+   },
+   "tag": "[GORDON 2026-12-20]",
+   "layer": "application"
+  },
+  {
+   "id": "RawTable",
+   "label": "Raw table",
+   "nature": "document",
+   "identity": "main_bronze.raw_*",
+   "definition": "A source as loaded by dlt, untouched; rebuilt from the source.",
+   "in_data": {
+    "file": "dbt/models/bronze/schema.yml"
+   },
+   "layer": "storage"
+  },
+  {
+   "id": "GoldTable",
+   "label": "Gold table",
+   "nature": "document",
+   "identity": "main_gold.fct_* / dim_*",
+   "definition": "A fact or dimension built by dbt from raw tables; rebuilt by ./run.sh.",
+   "in_data": {
+    "file": "dbt/models/gold/schema.yml"
+   },
+   "layer": "storage"
+  },
+  {
+   "id": "SemanticView",
+   "label": "Semantic view",
+   "nature": "document",
+   "identity": "semantics/views/<name>.view.yml",
+   "definition": "One gold table's dimensions and measures, with one definition each. The measure source.",
+   "in_data": {
+    "file": "semantics/views"
+   },
+   "layer": "storage"
+  },
+  {
+   "id": "Topic",
+   "label": "Topic",
+   "nature": "document",
+   "identity": "semantics/topics/<name>.topic.yml",
+   "definition": "A group of semantic views that answer one area of questions (service requests, public safety...).",
+   "in_data": {
+    "file": "semantics/topics"
+   },
+   "layer": "storage"
+  },
+  {
+   "id": "Board",
+   "label": "Board",
+   "nature": "document",
+   "identity": "charts/<name>.yml",
+   "definition": "A dbt Charts board, rendered daily to /boards/<name>/. Holds no state.",
+   "in_data": {
+    "file": "charts"
+   },
+   "layer": "presentation"
+  },
+  {
+   "id": "PortalPage",
+   "label": "Portal page",
+   "nature": "document",
+   "identity": "URL path",
+   "definition": "A page on somerville.thewongway.co (trust, metrics, profile, admin...), regenerated by scripts.",
+   "in_data": {
+    "file": "portal"
+   },
+   "layer": "presentation"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "Ward",
+   "rel": "is part of",
+   "to": "City",
+   "card": "7 to 1"
+  },
+  {
+   "from": "ServiceRequest",
+   "rel": "is located in",
+   "to": "Ward",
+   "card": "many to 0..1",
+   "notes": "No ward is its own group (R1)."
+  },
+  {
+   "from": "ServiceRequest",
+   "rel": "has",
+   "to": "RequestType",
+   "card": "many to 1"
+  },
+  {
+   "from": "ServiceRequest",
+   "rel": "currently has",
+   "to": "RequestStatus",
+   "card": "many to 1"
+  },
+  {
+   "from": "ServiceRequest",
+   "rel": "goes through",
+   "to": "StatusChange",
+   "card": "1 to many"
+  },
+  {
+   "from": "ServiceRequest",
+   "rel": "was opened on",
+   "to": "Day",
+   "card": "many to 1"
+  },
+  {
+   "from": "CrimeIncident",
+   "rel": "is located in",
+   "to": "Ward",
+   "card": "many to 0..1"
+  },
+  {
+   "from": "CrimeIncident",
+   "rel": "happened on",
+   "to": "Day",
+   "card": "many to 0..1",
+   "notes": "Sensitive incidents have no date (R4)."
+  },
+  {
+   "from": "CrimeIncident",
+   "rel": "records",
+   "to": "Offense",
+   "card": "many to 1"
+  },
+  {
+   "from": "Offense",
+   "rel": "belongs to",
+   "to": "OffenseCategory",
+   "card": "many to 1"
+  },
+  {
+   "from": "Citation",
+   "rel": "is located in",
+   "to": "Ward",
+   "card": "many to 0..1"
+  },
+  {
+   "from": "Citation",
+   "rel": "was issued on",
+   "to": "Day",
+   "card": "many to 1"
+  },
+  {
+   "from": "Permit",
+   "rel": "is for",
+   "to": "Property",
+   "card": "many to 1",
+   "notes": "Joined on address text until a parcel id exists (open question)."
+  },
+  {
+   "from": "Permit",
+   "rel": "is located in",
+   "to": "Ward",
+   "card": "many to 0..1"
+  },
+  {
+   "from": "Permit",
+   "rel": "was applied for on",
+   "to": "Day",
+   "card": "many to 1"
+  },
+  {
+   "from": "Property",
+   "rel": "is located in",
+   "to": "Ward",
+   "card": "many to 1"
+  },
+  {
+   "from": "SurveyResult",
+   "rel": "answers",
+   "to": "SurveyQuestion",
+   "card": "many to 1"
+  },
+  {
+   "from": "SurveyResult",
+   "rel": "belongs to",
+   "to": "SurveyWave",
+   "card": "many to 1"
+  },
+  {
+   "from": "CityIndicator",
+   "rel": "measures",
+   "to": "IndicatorTopic",
+   "card": "many to 1"
+  },
+  {
+   "from": "CityIndicator",
+   "rel": "describes",
+   "to": "City",
+   "card": "many to 1"
+  },
+  {
+   "from": "Councilor",
+   "rel": "represents",
+   "to": "Ward",
+   "card": "0..1 to 0..1 per term",
+   "notes": "At-large councilors represent no one ward."
+  },
+  {
+   "from": "Resident",
+   "rel": "lives in",
+   "to": "Ward",
+   "card": "many to 1"
+  },
+  {
+   "from": "KnowledgeProduct",
+   "rel": "is built from",
+   "to": "DataSource",
+   "card": "many to many",
+   "notes": "The pairs table of the Knowledge Production Map."
+  },
+  {
+   "from": "KnowledgeProduct",
+   "rel": "is made for",
+   "to": "Councilor",
+   "card": "many to many",
+   "notes": "Or residents; the audience column of products.csv."
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "text": "Ward is 1-7. A row with no ward (NULL or CAM) is shown as its own group or counted in a note, never dropped silently.",
+   "tag": "[INFERRED]"
+  },
+  {
+   "id": "R2",
+   "text": "Every measure is defined once, in semantics/views. Boards, pages and briefs use that definition and its label; no figure is computed with its own private SQL.",
+   "tag": "[GORDON] CLAUDE.md: the semantic layer is the source of truth, never hardcode metrics"
+  },
+  {
+   "id": "R3",
+   "text": "A traffic citation row is a violation. 'Tickets' means distinct root citation numbers.",
+   "tag": "[INFERRED]"
+  },
+  {
+   "id": "R4",
+   "text": "A count by day or by ward excludes incidents with no date or no ward, and says how many it left out.",
+   "tag": "[INFERRED]"
+  },
+  {
+   "id": "R5",
+   "text": "Survey respondents are added up only within one question; a survey score is compared only for the same question across waves or groups.",
+   "tag": "[INFERRED]"
+  },
+  {
+   "id": "R6",
+   "text": "No person is ever a row we publish: residents only in counts and averages; personal data is removed in the silver layer.",
+   "tag": "[GORDON] CLAUDE.md: PII redaction in Silver before MVP 3"
+  },
+  {
+   "id": "R7",
+   "text": "Data changes only through the pipeline (dlt, then dbt, in run.sh order). Boards and pages hold no state and are rebuilt from the warehouse.",
+   "tag": "[GORDON] CLAUDE.md run order"
+  },
+  {
+   "id": "R8",
+   "text": "Every figure a reader sees carries its source and as-of date (the trust contract).",
+   "tag": "[GORDON] PHILOSOPHY.md / MVP.md trust contract"
+  }
+ ],
+ "views": [
+  {
+   "stakeholder": "Ben Wheeler (Ward councilor)",
+   "concern": "What is happening in my ward, better or worse?",
+   "view": "Wheelhouse",
+   "level": "application"
+  },
+  {
+   "stakeholder": "Residents",
+   "concern": "What is the city doing on my street?",
+   "view": "Ward email (ordered)",
+   "level": "application"
+  },
+  {
+   "stakeholder": "Gordon (builder)",
+   "concern": "What is loaded, what each word and number means",
+   "view": "/admin/build/",
+   "level": "storage + application"
+  }
+ ],
+ "open_questions": [
+  "Oxygen is leaving the stack, and the measures live in Airlayer .view.yml files (Oxygen's format). Keep those files as the measure source (plain YAML, the build reads them), or move measures to dbt's semantic layer or our own YAML? ORDERS 2026-12-21-no-oxygen should decide.",
+  "Property has no identity: permits carry an address string. The vacancy report and property viewer need the assessor parcel id as the key. Confirm parcel id when src_assessor loads.",
+  "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity.",
+  "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?",
+  "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"
+ ],
+ "conventions": [
+  {
+   "id": "c.ward",
+   "text": "By ward means wards 1-7; rows with no ward are reported as their own line (R1)."
+  },
+  {
+   "id": "c.asof",
+   "text": "Every number is as of the last pipeline run; pages show that date (R8)."
+  },
+  {
+   "id": "c.year",
+   "text": "Years are calendar years unless a page says fiscal year (the budget is July-June)."
+  },
+  {
+   "id": "c.median",
+   "text": "Typical = median. A mean is called 'average' and used only where the page says why."
+  }
+ ],
+ "measures": [
+  {
+   "id": "citations.citation_count",
+   "name": "citation_count",
+   "label": "citation violations",
+   "labelled": true,
+   "avoid": [
+    "tickets (one ticket can carry several violations",
+    "R3)"
+   ],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total count of citation rows (citation, violation grain). Multi-violation tickets count as multiple rows.",
+   "view": "citations",
+   "table": "main_gold.fct_citations",
+   "file": "semantics/views/citations.view.yml",
+   "grain": "Citation",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "citations.count_by_day_shift",
+   "name": "count_by_day_shift",
+   "label": "count by day shift",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "case when police_shift = 'Day Shift (8AM - 4PM)' then citation_id end",
+   "filters": [],
+   "definition": "Citations issued during the day shift (8AM-4PM).",
+   "view": "citations",
+   "table": "main_gold.fct_citations",
+   "file": "semantics/views/citations.view.yml",
+   "grain": "Citation",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "citations.count_by_night_shift",
+   "name": "count_by_night_shift",
+   "label": "count by night shift",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "case when police_shift IN ('First Half (4PM - Midnight)', 'Last Half (Midnight - 8AM)') then citation_id end",
+   "filters": [],
+   "definition": "Citations issued during night shifts (4PM-midnight + midnight-8AM).",
+   "view": "citations",
+   "table": "main_gold.fct_citations",
+   "file": "semantics/views/citations.view.yml",
+   "grain": "Citation",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "citations.average_vehicle_speed_on_speed_violations",
+   "name": "average_vehicle_speed_on_speed_violations",
+   "label": "average vehicle speed on speed violations",
+   "labelled": false,
+   "avoid": [],
+   "type": "average",
+   "expr": "case when charge_category like 'Speeding%' then vehicle_mph end",
+   "filters": [],
+   "definition": "Average vehicle_mph across rows in the Speeding charge category. Excludes rows with NULL vehicle_mph (82.5% of total) -- those aren't speed-related.",
+   "view": "citations",
+   "table": "main_gold.fct_citations",
+   "file": "semantics/views/citations.view.yml",
+   "grain": "Citation",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "citations.count_distinct_violation_types",
+   "name": "count_distinct_violation_types",
+   "label": "count distinct violation types",
+   "labelled": false,
+   "avoid": [],
+   "type": "count_distinct",
+   "expr": "charge_category",
+   "filters": [],
+   "definition": "Number of distinct charge_category values observed.",
+   "view": "citations",
+   "table": "main_gold.fct_citations",
+   "file": "semantics/views/citations.view.yml",
+   "grain": "Citation",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "crime.total_incidents",
+   "name": "total_incidents",
+   "label": "crime incidents",
+   "labelled": true,
+   "avoid": [
+    "crimes",
+    "arrests",
+    "calls"
+   ],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total count of crime incidents.",
+   "view": "crime",
+   "table": "main_gold.fct_crime_incidents",
+   "file": "semantics/views/crime.view.yml",
+   "grain": "CrimeIncident",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "crime.incidents_with_ward",
+   "name": "incidents_with_ward",
+   "label": "crime incidents with a ward",
+   "labelled": true,
+   "avoid": [],
+   "type": "count",
+   "expr": "ward",
+   "filters": [],
+   "definition": "Crime incidents with a known Somerville ward (excludes the ~13% NULL-ward and 2 CAM rows).",
+   "view": "crime",
+   "table": "main_gold.fct_crime_incidents",
+   "file": "semantics/views/crime.view.yml",
+   "grain": "CrimeIncident",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "crime.incidents_with_date",
+   "name": "incidents_with_date",
+   "label": "crime incidents with a date",
+   "labelled": true,
+   "avoid": [],
+   "type": "count",
+   "expr": "incident_dt",
+   "filters": [],
+   "definition": "Crime incidents with a known incident date (excludes the ~12.5% sensitive incidents).",
+   "view": "crime",
+   "table": "main_gold.fct_crime_incidents",
+   "file": "semantics/views/crime.view.yml",
+   "grain": "CrimeIncident",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "happiness_survey.total_respondents",
+   "name": "total_respondents",
+   "label": "survey respondents",
+   "labelled": true,
+   "avoid": [
+    "residents surveyed (summed across questions it counts people more than once",
+    "R5)"
+   ],
+   "type": "sum",
+   "expr": "respondent_count",
+   "filters": [],
+   "definition": "Total respondents across the queried grain. Note: at the city+wave+question grain this is the wave's respondent count for the question; at the city+wave grain (no question filter) it sums across questions and over-counts respondents.",
+   "view": "happiness_survey",
+   "table": "main_gold.fct_happiness_survey",
+   "file": "semantics/views/happiness_survey.view.yml",
+   "grain": "SurveyResult",
+   "topics": [
+    "perception"
+   ]
+  },
+  {
+   "id": "happiness_survey.mean_score_overall",
+   "name": "mean_score_overall",
+   "label": "average score (1-5)",
+   "labelled": true,
+   "avoid": [
+    "happiness",
+    "satisfaction rate"
+   ],
+   "type": "average",
+   "expr": "mean_score",
+   "filters": [],
+   "definition": "Mean-of-means at the grain. Mathematically correct for trend-tracking when grouped by wave / geography / question, but NOT a respondent-level grand mean -- the per-respondent average score would require querying silver. Document this in trust-contract receipts when the analyst asks for a 'true average'.",
+   "view": "happiness_survey",
+   "table": "main_gold.fct_happiness_survey",
+   "file": "semantics/views/happiness_survey.view.yml",
+   "grain": "SurveyResult",
+   "topics": [
+    "perception"
+   ]
+  },
+  {
+   "id": "happiness_survey.pct_top_two_box",
+   "name": "pct_top_two_box",
+   "label": "share answering 4 or 5",
+   "labelled": true,
+   "avoid": [
+    "percent happy"
+   ],
+   "type": "custom",
+   "expr": "SUM(score_4_count + score_5_count) * 1.0 / NULLIF(SUM(respondent_count), 0)",
+   "filters": [],
+   "definition": "Standard survey 'top-two-box' -- share of respondents who rated 4 or 5 on the Likert scale, across the queried grain. Returns 0-1 (multiply by 100 for percent display).",
+   "view": "happiness_survey",
+   "table": "main_gold.fct_happiness_survey",
+   "file": "semantics/views/happiness_survey.view.yml",
+   "grain": "SurveyResult",
+   "topics": [
+    "perception"
+   ]
+  },
+  {
+   "id": "happiness_survey.pct_bottom_two_box",
+   "name": "pct_bottom_two_box",
+   "label": "pct bottom two box",
+   "labelled": false,
+   "avoid": [],
+   "type": "custom",
+   "expr": "SUM(score_1_count + score_2_count) * 1.0 / NULLIF(SUM(respondent_count), 0)",
+   "filters": [],
+   "definition": "Standard survey 'bottom-two-box' -- share of respondents who rated 1 or 2. Returns 0-1.",
+   "view": "happiness_survey",
+   "table": "main_gold.fct_happiness_survey",
+   "file": "semantics/views/happiness_survey.view.yml",
+   "grain": "SurveyResult",
+   "topics": [
+    "perception"
+   ]
+  },
+  {
+   "id": "offense_categories.category_count",
+   "name": "category_count",
+   "label": "category count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total categories (always 4).",
+   "view": "offense_categories",
+   "table": "main_gold.dim_offense_category",
+   "file": "semantics/views/offense_categories.view.yml",
+   "grain": "OffenseCategory",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "offense_codes.code_count",
+   "name": "code_count",
+   "label": "code count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total distinct offense codes (always 39 today).",
+   "view": "offense_codes",
+   "table": "main_gold.dim_offense_code",
+   "file": "semantics/views/offense_codes.view.yml",
+   "grain": "Offense",
+   "topics": [
+    "public_safety"
+   ]
+  },
+  {
+   "id": "permits.permit_count",
+   "name": "permit_count",
+   "label": "permit applications",
+   "labelled": true,
+   "avoid": [
+    "permits issued"
+   ],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total count of permit applications (all statuses).",
+   "view": "permits",
+   "table": "main_gold.fct_permits",
+   "file": "semantics/views/permits.view.yml",
+   "grain": "Permit",
+   "topics": [
+    "built_environment"
+   ]
+  },
+  {
+   "id": "permits.issued_permit_count",
+   "name": "issued_permit_count",
+   "label": "permits issued",
+   "labelled": true,
+   "avoid": [],
+   "type": "count",
+   "expr": "case when is_issued then permit_id end",
+   "filters": [],
+   "definition": "Count of permits actually issued (permit_status = 'Issued', 96.68% of rows).",
+   "view": "permits",
+   "table": "main_gold.fct_permits",
+   "file": "semantics/views/permits.view.yml",
+   "grain": "Permit",
+   "topics": [
+    "built_environment"
+   ]
+  },
+  {
+   "id": "permits.issued_building_permit_count",
+   "name": "issued_building_permit_count",
+   "label": "issued building permit count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "case when is_issued and permit_type ilike '%building%' then permit_id end",
+   "filters": [],
+   "definition": "Count of issued building permits: permit_type ILIKE '%Building%' and permit_status = 'Issued'. Use this when a question says 'building permits'.",
+   "view": "permits",
+   "table": "main_gold.fct_permits",
+   "file": "semantics/views/permits.view.yml",
+   "grain": "Permit",
+   "topics": [
+    "built_environment"
+   ]
+  },
+  {
+   "id": "permits.total_issued_permit_value",
+   "name": "total_issued_permit_value",
+   "label": "value of issued permits (USD)",
+   "labelled": true,
+   "avoid": [
+    "construction spending",
+    "investment"
+   ],
+   "type": "sum",
+   "expr": "case when is_issued then permit_amount end",
+   "filters": [],
+   "definition": "Sum of permit_amount across issued permits, in USD.",
+   "view": "permits",
+   "table": "main_gold.fct_permits",
+   "file": "semantics/views/permits.view.yml",
+   "grain": "Permit",
+   "topics": [
+    "built_environment"
+   ]
+  },
+  {
+   "id": "permits.avg_issued_permit_value",
+   "name": "avg_issued_permit_value",
+   "label": "avg issued permit value",
+   "labelled": false,
+   "avoid": [],
+   "type": "average",
+   "expr": "case when is_issued then permit_amount end",
+   "filters": [],
+   "definition": "Average permit_amount across issued permits, in USD.",
+   "view": "permits",
+   "table": "main_gold.fct_permits",
+   "file": "semantics/views/permits.view.yml",
+   "grain": "Permit",
+   "topics": [
+    "built_environment"
+   ]
+  },
+  {
+   "id": "permits.distinct_address_count",
+   "name": "distinct_address_count",
+   "label": "distinct address count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count_distinct",
+   "expr": "address",
+   "filters": [],
+   "definition": "Number of distinct property addresses with at least one permit.",
+   "view": "permits",
+   "table": "main_gold.fct_permits",
+   "file": "semantics/views/permits.view.yml",
+   "grain": "Permit",
+   "topics": [
+    "built_environment"
+   ]
+  },
+  {
+   "id": "requests.total_requests",
+   "name": "total_requests",
+   "label": "311 requests",
+   "labelled": true,
+   "avoid": [
+    "complaints",
+    "calls"
+   ],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total 311 requests",
+   "view": "requests",
+   "table": "main_gold.fct_311_requests",
+   "file": "semantics/views/requests.view.yml",
+   "grain": "ServiceRequest",
+   "topics": [
+    "service_requests"
+   ]
+  },
+  {
+   "id": "requests.open_requests",
+   "name": "open_requests",
+   "label": "open 311 requests",
+   "labelled": true,
+   "avoid": [
+    "backlog (implies they are late)"
+   ],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [
+    "status != 'Closed'"
+   ],
+   "definition": "Requests not yet closed (status != 'Closed')",
+   "view": "requests",
+   "table": "main_gold.fct_311_requests",
+   "file": "semantics/views/requests.view.yml",
+   "grain": "ServiceRequest",
+   "topics": [
+    "service_requests"
+   ]
+  },
+  {
+   "id": "somerville_kpis.kpi_observation_count",
+   "name": "kpi_observation_count",
+   "label": "kpi observation count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total (topic, year, value) observations.",
+   "view": "somerville_kpis",
+   "table": "main_gold.fct_somerville_kpi",
+   "file": "semantics/views/somerville_kpis.view.yml",
+   "grain": "CityIndicator",
+   "topics": [
+    "city_context"
+   ]
+  },
+  {
+   "id": "somerville_kpis.kpi_topic_count",
+   "name": "kpi_topic_count",
+   "label": "kpi topic count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count_distinct",
+   "expr": "topic",
+   "filters": [],
+   "definition": "Distinct KPI topics tracked.",
+   "view": "somerville_kpis",
+   "table": "main_gold.fct_somerville_kpi",
+   "file": "semantics/views/somerville_kpis.view.yml",
+   "grain": "CityIndicator",
+   "topics": [
+    "city_context"
+   ]
+  },
+  {
+   "id": "somerville_kpis.years_of_coverage",
+   "name": "years_of_coverage",
+   "label": "years of coverage",
+   "labelled": false,
+   "avoid": [],
+   "type": "count_distinct",
+   "expr": "year",
+   "filters": [],
+   "definition": "Distinct years observed across all topics.",
+   "view": "somerville_kpis",
+   "table": "main_gold.fct_somerville_kpi",
+   "file": "semantics/views/somerville_kpis.view.yml",
+   "grain": "CityIndicator",
+   "topics": [
+    "city_context"
+   ]
+  },
+  {
+   "id": "somerville_kpis.latest_value_for_topic",
+   "name": "latest_value_for_topic",
+   "label": "highest value for the topic",
+   "labelled": true,
+   "avoid": [
+    "latest value (it is the maximum",
+    "not the most recent year)"
+   ],
+   "type": "max",
+   "expr": "value",
+   "filters": [],
+   "definition": "Maximum `value` across the topic. For time-series topics with one observation per year (Population, Median Household Income, etc.), MAX surfaces the most recent observation when filtered to that topic. For categorical topics with multiple values per year, prefer querying the fact directly.",
+   "view": "somerville_kpis",
+   "table": "main_gold.fct_somerville_kpi",
+   "file": "semantics/views/somerville_kpis.view.yml",
+   "grain": "CityIndicator",
+   "topics": [
+    "city_context"
+   ]
+  },
+  {
+   "id": "survey_questions.question_count",
+   "name": "question_count",
+   "label": "question count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total surviving questions (always 8 today).",
+   "view": "survey_questions",
+   "table": "main_gold.dim_survey_question",
+   "file": "semantics/views/survey_questions.view.yml",
+   "grain": "SurveyQuestion",
+   "topics": [
+    "perception"
+   ]
+  },
+  {
+   "id": "survey_waves.wave_count",
+   "name": "wave_count",
+   "label": "wave count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total waves in the survey (always 8 today).",
+   "view": "survey_waves",
+   "table": "main_gold.dim_survey_wave",
+   "file": "semantics/views/survey_waves.view.yml",
+   "grain": "SurveyWave",
+   "topics": [
+    "perception"
+   ]
+  },
+  {
+   "id": "survey_waves.total_respondents_all_waves",
+   "name": "total_respondents_all_waves",
+   "label": "total respondents all waves",
+   "labelled": false,
+   "avoid": [],
+   "type": "sum",
+   "expr": "respondent_count",
+   "filters": [],
+   "definition": "Sum of respondent_count across waves (12,583 today).",
+   "view": "survey_waves",
+   "table": "main_gold.dim_survey_wave",
+   "file": "semantics/views/survey_waves.view.yml",
+   "grain": "SurveyWave",
+   "topics": [
+    "perception"
+   ]
+  },
+  {
+   "id": "wards.ward_count",
+   "name": "ward_count",
+   "label": "ward count",
+   "labelled": false,
+   "avoid": [],
+   "type": "count",
+   "expr": "count(*)",
+   "filters": [],
+   "definition": "Total wards (always 7)",
+   "view": "wards",
+   "table": "main_gold.dim_ward",
+   "file": "semantics/views/wards.view.yml",
+   "grain": "Ward",
+   "topics": [
+    "built_environment",
+    "public_safety",
+    "service_requests"
+   ]
+  }
+ ],
+ "dimension_count": 105,
+ "topics": [
+  {
+   "name": "built_environment",
+   "views": [
+    "permits",
+    "wards",
+    "dates"
+   ],
+   "description": "Somerville building / inspection permits from the city's Inspectional Services Department open-data feed. One row per source permit number with type, status, amount, and ward (derived via spatial join). Shares the wards and dates dimensions with service_requests and public_safety so cross-topic comparison queries (permits vs 311 by ward, permits vs crime by year) join via the common dims."
+  },
+  {
+   "name": "city_context",
+   "views": [
+    "somerville_kpis"
+   ],
+   "description": "City-level Somerville KPI compendium (\"Somerville at a Glance\", Socrata `jnde-mi6j`). Long-tidy shape: one row per (topic, year, value) covering 25 topics across 1850-2024. Provides analyst-facing context for operational data \u2014 population, median household income, housing tenure, commute mode, language, etc. Single-view topic at launch (the `public_safety` precedent \u2014 topic launched with crime as its only domain view, then accumulated more). Does not share `wards` (KPIs are city-level, not ward-level). Does not share `dates` (the year range 1850-2024 exceeds what dim_date covers; analysts should use the fact's `year` column directly)."
+  },
+  {
+   "name": "perception",
+   "views": [
+    "happiness_survey",
+    "survey_questions",
+    "survey_waves"
+   ],
+   "description": "Somerville resident perception signal -- the Happiness Survey curated for analyst use (Plan 44, MVP 3). The first non-operational topic in the warehouse: opinion data rather than counts of events. **Read the caveats before using these views.** Respondents are self-selected (not a random sample of residents); the 2011 wave has 0% ward coverage and is excluded from ward-level aggregation; only 8 of 50 satisfaction Likert columns surface in gold (the ones that cleared the >=5-wave / <50%-NULL filter in Plan 23 Phase D); aggregates are unweighted. Every analyst-facing surface that uses these measures must say \"respondents who answered\" rather than \"Somerville residents.\" - happiness_survey -- the trend fact (8 waves x city/ward x 8 questions) - survey_questions -- the 8-question catalog with topic + coverage - survey_waves -- the 8-wave catalog with respondent count + ward %"
+  },
+  {
+   "name": "public_safety",
+   "views": [
+    "crime",
+    "offense_codes",
+    "offense_categories",
+    "citations",
+    "wards",
+    "dates"
+   ],
+   "description": "Somerville Police incident reports from the city's public open-data feed. One row per source incident with NIBRS offense classification, ward, and date. Shares the wards and dates dimensions with service_requests so cross-topic comparison queries (crime by ward vs 311 by ward) join via the common dims."
+  },
+  {
+   "name": "service_requests",
+   "views": [
+    "requests",
+    "request_types",
+    "statuses",
+    "dates",
+    "wards"
+   ],
+   "description": "Somerville 311 service request data"
+  }
+ ],
+ "findings": [
+  "Property has no storage home yet (waits on src_assessor)",
+  "Councilor has no storage home yet (waits on src_legistar)"
+ ]
+}

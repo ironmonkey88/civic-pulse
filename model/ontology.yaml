@@ -1,0 +1,356 @@
+# Civic Pulse: ONTOLOGY (the kinds of civic things and how they link).
+# The one source for the domain ontology. Read it before adding a source, a table, a measure or a page,
+# and update it in the same change. Then run:  python3 scripts/build_model.py
+# The build checks every table, view, source and product named here exists, writes
+# portal/admin/build/model.json (read by /admin/build/model.html and measures.html), and with
+# --rosetta <path> regenerates the Rosetta file in The-Wong-Way. Never edit the JSON or the Rosetta file by hand.
+#
+# Words are the city's and residents' words. Tags: [GORDON date] said by Gordon, [INFERRED] reasoned and
+# not yet confirmed, UNKNOWN not established.
+# in_data: table = a dbt model (main_gold.x needs dbt/models/**/x.sql); view = semantics/views/<view>.view.yml;
+# source = a source_id in portal/admin/knowledge-map/sources.csv; product = a product_id in products.csv.
+
+version: 1
+updated: 2026-12-21
+
+entity_of_interest: >
+  The city of Somerville as residents and their elected officials experience it: what people ask the
+  city for, what happens on their streets, what gets built, how they feel about living here, and what
+  their councilors decide. The model serves one question first: what is happening in my ward, and is it
+  getting better or worse? Its first reader is Ward councilor Ben Wheeler (outcome: Gordon is his personal
+  analyst); then residents, other councilors and the mayor's office. [GORDON 2026-11-21]
+
+glossary:
+  - term: Ward
+    meaning: One of Somerville's 7 electoral districts, numbered 1 to 7. Each elects one ward councilor.
+    not: Precinct (wards split into precincts; not modelled yet). Neighborhood (informal, crosses wards).
+    tag: "[INFERRED]"
+  - term: 311 request
+    meaning: A request a resident (or city staff) logs with the city's 311 service, by phone, app or web.
+    not: A complaint (many requests are information asks or service orders, not complaints).
+    tag: "[INFERRED]"
+  - term: Request type
+    meaning: The city's own category for a 311 request (e.g. rats, potholes, trash).
+    not: Department (a type is routed to one, but they are different lists).
+    tag: "[INFERRED]"
+  - term: Crime incident
+    meaning: A police incident report from the city's open-data feed.
+    not: An arrest, or a dispatch call (police dispatch calls are a separate source, src_cad).
+    tag: "[INFERRED]"
+  - term: Traffic citation
+    meaning: A ticket a police officer issues for a moving violation. One ticket can carry several violations.
+    not: A parking ticket (issued by Traffic and Parking, not in the data).
+    tag: "[INFERRED]"
+  - term: Permit
+    meaning: An application to the Inspectional Services Division to build, alter or use a property; most are issued.
+    not: A license (business licenses are another feed).
+    tag: "[INFERRED]"
+  - term: Happiness Survey
+    meaning: The city's resident wellbeing survey, run every two years since 2011; published as averages per question, not individual answers.
+    not: Other city surveys (src_city_surveys).
+    tag: "[INFERRED]"
+  - term: City indicator
+    meaning: A citywide yearly number from "Somerville at a Glance" (population, rents, jobs...).
+    not: A KPI the city has set a target for (most indicators have no target).
+    tag: "[INFERRED]"
+  - term: Data source
+    meaning: One published dataset or record the city (or someone else) keeps that we load or could load.
+    not: A table (one source can land as several tables).
+    tag: "[GORDON 2026-12-20]"
+  - term: Knowledge product
+    meaning: Something a person reads or uses to make a decision (a brief, a councilor view, a map), built from sources.
+    not: A dashboard page (a page is one view of a product).
+    tag: "[GORDON 2026-12-20]"
+  - term: Councilor
+    meaning: An elected member of the City Council, either for one ward or at large.
+    not: Alderman (the old title, changed in 2018).
+    tag: "[INFERRED]"
+
+kinds:
+  application:
+    - id: City
+      label: City
+      nature: thing
+      upper: place
+      identity: "one instance: Somerville, MA"
+      definition: The municipality; citywide figures (indicators, survey city rows) belong to it.
+      in_data: {none: "one instance; no table needed"}
+      tag: "[INFERRED]"
+    - id: Ward
+      label: Ward
+      nature: thing
+      upper: place
+      identity: ward number 1-7
+      definition: An electoral district of the city with its own councilor; the main unit residents and councilors compare.
+      in_data: {table: main_gold.dim_ward, view: wards, source: src_wards}
+      pitfalls:
+        - "Rows with no ward (NULL, or CAM for Cambridge-side addresses) are a group of their own, never dropped silently (R1)."
+      tag: "[INFERRED]"
+    - id: Day
+      label: Day
+      nature: value
+      upper: time
+      identity: calendar date
+      definition: A calendar day, with week, month, year and weekday for grouping.
+      in_data: {table: main_gold.dim_date, view: dates}
+      tag: "[INFERRED]"
+    - id: ServiceRequest
+      label: 311 request
+      nature: event
+      upper: event
+      identity: 311 request id (source id)
+      definition: One request logged with 311, with when it was opened, its type, its status and its ward.
+      in_data: {table: main_gold.fct_311_requests, view: requests, source: src_311}
+      tag: "[INFERRED]"
+    - id: RequestType
+      label: Request type
+      nature: value
+      upper: concept
+      identity: request_type_id
+      definition: The city's category for a request.
+      in_data: {table: main_gold.dim_request_type, view: request_types}
+      tag: "[INFERRED]"
+    - id: RequestStatus
+      label: Request status
+      nature: value
+      upper: concept
+      identity: status_id
+      definition: Where a request stands (open, closed, ...).
+      in_data: {table: main_gold.dim_status, view: statuses}
+      tag: "[INFERRED]"
+    - id: StatusChange
+      label: Status change
+      nature: event
+      upper: event
+      identity: request id + time of change
+      definition: A request moving from one status to another; how long a request took is read from these.
+      in_data: {table: main_gold.fct_311_status_history}
+      tag: "[INFERRED]"
+    - id: CrimeIncident
+      label: Crime incident
+      nature: event
+      upper: event
+      identity: incident_id
+      definition: One police incident report.
+      in_data: {table: main_gold.fct_crime_incidents, view: crime, source: src_crime}
+      pitfalls:
+        - "About 12.5% of incidents are sensitive and published with no date; about 13% have no ward (R4)."
+      tag: "[INFERRED]"
+    - id: Offense
+      label: Offense
+      nature: value
+      upper: concept
+      identity: offense code
+      definition: The kind of crime recorded on an incident (39 codes today).
+      in_data: {table: main_gold.dim_offense_code, view: offense_codes}
+      tag: "[INFERRED]"
+    - id: OffenseCategory
+      label: Offense category
+      nature: value
+      upper: concept
+      identity: category name
+      definition: The four broad groups the offenses roll up to.
+      in_data: {table: main_gold.dim_offense_category, view: offense_categories}
+      tag: "[INFERRED]"
+    - id: Citation
+      label: Traffic citation
+      nature: event
+      upper: event
+      identity: citation number root (the suffix numbers the violations on one ticket)
+      definition: One violation on a traffic ticket.
+      in_data: {table: main_gold.fct_citations, view: citations, source: src_citations}
+      pitfalls:
+        - "A row is a violation, not a ticket: 67,311 rows = 61,603 tickets. Count tickets on the root number (R3)."
+      tag: "[INFERRED]"
+    - id: Permit
+      label: Permit
+      nature: event
+      upper: event
+      identity: permit_id
+      definition: One permit application, with its type, status, value, address and ward.
+      in_data: {table: main_gold.fct_permits, view: permits, source: src_permits}
+      tag: "[INFERRED]"
+    - id: Property
+      label: Property
+      nature: thing
+      upper: place
+      identity: UNKNOWN (an address string today; an assessor parcel id later)
+      definition: A lot or building in the city. Permits name its address; the vacancy report and property viewer need it as a thing of its own.
+      in_data: {source: src_assessor}
+      tag: "[INFERRED]"
+    - id: SurveyWave
+      label: Survey wave
+      nature: event
+      upper: event
+      identity: survey_wave_id (survey year)
+      definition: One running of the Happiness Survey.
+      in_data: {table: main_gold.dim_survey_wave, view: survey_waves, source: src_survey}
+      tag: "[INFERRED]"
+    - id: SurveyQuestion
+      label: Survey question
+      nature: value
+      upper: concept
+      identity: survey_question_id
+      definition: A question asked in several waves on a 1-5 scale (8 kept today).
+      in_data: {table: main_gold.dim_survey_question, view: survey_questions}
+      tag: "[INFERRED]"
+    - id: SurveyResult
+      label: Survey result
+      nature: event
+      upper: event
+      identity: wave + question + group (city, ward or other split)
+      definition: "The published answer to one question in one wave for one group of residents: how many answered and the average score."
+      in_data: {table: main_gold.fct_happiness_survey, view: happiness_survey}
+      pitfalls:
+        - "Respondents summed across questions count the same people once per question (R5)."
+      tag: "[INFERRED]"
+    - id: CityIndicator
+      label: City indicator
+      nature: event
+      upper: event
+      identity: topic + year
+      definition: One yearly value of one citywide number.
+      in_data: {table: main_gold.fct_somerville_kpi, view: somerville_kpis, source: src_glance}
+      tag: "[INFERRED]"
+    - id: IndicatorTopic
+      label: Indicator topic
+      nature: value
+      upper: concept
+      identity: topic name
+      definition: What a city indicator measures (population, median rent...).
+      in_data: {table: main_gold.dim_kpi_topic}
+      tag: "[INFERRED]"
+    - id: Councilor
+      label: Councilor
+      nature: role
+      upper: person
+      identity: UNKNOWN (Legistar person id when src_legistar loads)
+      definition: A person serving on the City Council for a term, for one ward or at large.
+      in_data: {source: src_legistar}
+      tag: "[INFERRED]"
+    - id: Resident
+      label: Resident
+      nature: role
+      upper: person
+      identity: none (never identified, R6)
+      definition: A person who lives in the city. They appear only in counts and averages, never as a row.
+      in_data: {none: "by design (R6): never stored as a row"}
+      tag: "[INFERRED]"
+    - id: DataSource
+      label: Data source
+      nature: document
+      upper: document
+      identity: source_id (src_*)
+      definition: A dataset or record we load or could load, with its status (loaded, ordered, blocked, idea).
+      in_data: {file: portal/admin/knowledge-map/sources.csv}
+      tag: "[GORDON 2026-12-20]"
+    - id: KnowledgeProduct
+      label: Knowledge product
+      nature: document
+      upper: document
+      identity: product_id (kp_*)
+      definition: Something a person reads or uses to decide, built from sources, for a named reader.
+      in_data: {file: portal/admin/knowledge-map/products.csv}
+      tag: "[GORDON 2026-12-20]"
+  storage:
+    - id: RawTable
+      label: Raw table
+      nature: document
+      identity: main_bronze.raw_*
+      definition: A source as loaded by dlt, untouched; rebuilt from the source.
+      in_data: {file: dbt/models/bronze/schema.yml}
+    - id: GoldTable
+      label: Gold table
+      nature: document
+      identity: main_gold.fct_* / dim_*
+      definition: A fact or dimension built by dbt from raw tables; rebuilt by ./run.sh.
+      in_data: {file: dbt/models/gold/schema.yml}
+    - id: SemanticView
+      label: Semantic view
+      nature: document
+      identity: semantics/views/<name>.view.yml
+      definition: One gold table's dimensions and measures, with one definition each. The measure source.
+      in_data: {file: semantics/views}
+    - id: Topic
+      label: Topic
+      nature: document
+      identity: semantics/topics/<name>.topic.yml
+      definition: A group of semantic views that answer one area of questions (service requests, public safety...).
+      in_data: {file: semantics/topics}
+  presentation:
+    - id: Board
+      label: Board
+      nature: document
+      identity: charts/<name>.yml
+      definition: A dbt Charts board, rendered daily to /boards/<name>/. Holds no state.
+      in_data: {file: charts}
+    - id: PortalPage
+      label: Portal page
+      nature: document
+      identity: URL path
+      definition: A page on somerville.thewongway.co (trust, metrics, profile, admin...), regenerated by scripts.
+      in_data: {file: portal}
+
+relationships:
+  - {from: Ward, rel: is part of, to: City, card: "7 to 1"}
+  - {from: ServiceRequest, rel: is located in, to: Ward, card: "many to 0..1", notes: "No ward is its own group (R1)."}
+  - {from: ServiceRequest, rel: has, to: RequestType, card: "many to 1"}
+  - {from: ServiceRequest, rel: currently has, to: RequestStatus, card: "many to 1"}
+  - {from: ServiceRequest, rel: goes through, to: StatusChange, card: "1 to many"}
+  - {from: ServiceRequest, rel: was opened on, to: Day, card: "many to 1"}
+  - {from: CrimeIncident, rel: is located in, to: Ward, card: "many to 0..1"}
+  - {from: CrimeIncident, rel: happened on, to: Day, card: "many to 0..1", notes: "Sensitive incidents have no date (R4)."}
+  - {from: CrimeIncident, rel: records, to: Offense, card: "many to 1"}
+  - {from: Offense, rel: belongs to, to: OffenseCategory, card: "many to 1"}
+  - {from: Citation, rel: is located in, to: Ward, card: "many to 0..1"}
+  - {from: Citation, rel: was issued on, to: Day, card: "many to 1"}
+  - {from: Permit, rel: is for, to: Property, card: "many to 1", notes: "Joined on address text until a parcel id exists (open question)."}
+  - {from: Permit, rel: is located in, to: Ward, card: "many to 0..1"}
+  - {from: Permit, rel: was applied for on, to: Day, card: "many to 1"}
+  - {from: Property, rel: is located in, to: Ward, card: "many to 1"}
+  - {from: SurveyResult, rel: answers, to: SurveyQuestion, card: "many to 1"}
+  - {from: SurveyResult, rel: belongs to, to: SurveyWave, card: "many to 1"}
+  - {from: CityIndicator, rel: measures, to: IndicatorTopic, card: "many to 1"}
+  - {from: CityIndicator, rel: describes, to: City, card: "many to 1"}
+  - {from: Councilor, rel: represents, to: Ward, card: "0..1 to 0..1 per term", notes: "At-large councilors represent no one ward."}
+  - {from: Resident, rel: lives in, to: Ward, card: "many to 1"}
+  - {from: KnowledgeProduct, rel: is built from, to: DataSource, card: "many to many", notes: "The pairs table of the Knowledge Production Map."}
+  - {from: KnowledgeProduct, rel: is made for, to: Councilor, card: "many to many", notes: "Or residents; the audience column of products.csv."}
+
+rules:
+  - id: R1
+    text: "Ward is 1-7. A row with no ward (NULL or CAM) is shown as its own group or counted in a note, never dropped silently."
+    tag: "[INFERRED]"
+  - id: R2
+    text: "Every measure is defined once, in semantics/views. Boards, pages and briefs use that definition and its label; no figure is computed with its own private SQL."
+    tag: "[GORDON] CLAUDE.md: the semantic layer is the source of truth, never hardcode metrics"
+  - id: R3
+    text: "A traffic citation row is a violation. 'Tickets' means distinct root citation numbers."
+    tag: "[INFERRED]"
+  - id: R4
+    text: "A count by day or by ward excludes incidents with no date or no ward, and says how many it left out."
+    tag: "[INFERRED]"
+  - id: R5
+    text: "Survey respondents are added up only within one question; a survey score is compared only for the same question across waves or groups."
+    tag: "[INFERRED]"
+  - id: R6
+    text: "No person is ever a row we publish: residents only in counts and averages; personal data is removed in the silver layer."
+    tag: "[GORDON] CLAUDE.md: PII redaction in Silver before MVP 3"
+  - id: R7
+    text: "Data changes only through the pipeline (dlt, then dbt, in run.sh order). Boards and pages hold no state and are rebuilt from the warehouse."
+    tag: "[GORDON] CLAUDE.md run order"
+  - id: R8
+    text: "Every figure a reader sees carries its source and as-of date (the trust contract)."
+    tag: "[GORDON] PHILOSOPHY.md / MVP.md trust contract"
+
+views:
+  - {stakeholder: Ben Wheeler (Ward councilor), concern: "What is happening in my ward, better or worse?", view: Wheelhouse, level: application}
+  - {stakeholder: Residents, concern: "What is the city doing on my street?", view: "Ward email (ordered)", level: application}
+  - {stakeholder: Gordon (builder), concern: "What is loaded, what each word and number means", view: "/admin/build/", level: storage + application}
+
+open_questions:
+  - "Oxygen is leaving the stack, and the measures live in Airlayer .view.yml files (Oxygen's format). Keep those files as the measure source (plain YAML, the build reads them), or move measures to dbt's semantic layer or our own YAML? ORDERS 2026-12-21-no-oxygen should decide."
+  - "Property has no identity: permits carry an address string. The vacancy report and property viewer need the assessor parcel id as the key. Confirm parcel id when src_assessor loads."
+  - "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity."
+  - "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?"
+  - "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"
