@@ -1,0 +1,32 @@
+unit_tests:
+  # ORDERS 2026-12-21-yb-assessor: the silver rules of stg_assessor_parcels on fixed rows.
+  #   P1 commercial parcel, inside Ward 2's (fixture) polygon: kept, ward 2, class commercial, unknowns nulled,
+  #      sale date parsed.
+  #   P2 the same id twice in one load (condo master): kept once, quality suspect.
+  #   P3 loc_id that does not parse: quality invalid, no ward.
+  #   P1 also appears in an OLDER load of the same fiscal year with another value: that load is ignored.
+  #   P4 mixed-use parcel outside every ward polygon: ward null, quality ok.
+  - name: stg_assessor_parcels_rules
+    model: stg_assessor_parcels
+    given:
+      - input: ref('raw_somerville_assessor_parcels')
+        rows:
+          - {prop_id: "P1", fy: 2025, _extracted_run_id: "NEW", _extracted_at: "2026-12-21 12:00:00", _dlt_id: "a", loc_id: "F_762625_2963093", site_addr: "406  WASHINGTON ST", addr_num: "406", full_str: "WASHINGTON ST", location: null, use_code: "3260", zoning: "UR", bld_area: 3318, res_area: 0, units: 1, stories: "0", year_built: 0, style: "Restaurant", lot_size: 0.1, bldg_val: 500000, land_val: 900000, other_val: 0, total_val: 1400000, ls_date: "20161122", ls_price: 0, _source_endpoint: "x"}
+          - {prop_id: "P1", fy: 2025, _extracted_run_id: "OLD", _extracted_at: "2026-01-01 12:00:00", _dlt_id: "b", loc_id: "F_762625_2963093", site_addr: "406 WASHINGTON ST", addr_num: "406", full_str: "WASHINGTON ST", location: null, use_code: "3260", zoning: "UR", bld_area: 3318, res_area: 0, units: 1, stories: "1", year_built: 1900, style: "Restaurant", lot_size: 0.1, bldg_val: 1, land_val: 1, other_val: 0, total_val: 2, ls_date: "20161122", ls_price: 5, _source_endpoint: "x"}
+          - {prop_id: "P2", fy: 2025, _extracted_run_id: "NEW", _extracted_at: "2026-12-21 12:00:00", _dlt_id: "c", loc_id: "F_762625_2963093", site_addr: "1 ELM ST", addr_num: "1", full_str: "ELM ST", location: null, use_code: "995", zoning: "NR", bld_area: 0, res_area: 0, units: 0, stories: "0", year_built: 0, style: null, lot_size: 0.1, bldg_val: 0, land_val: 0, other_val: 0, total_val: 0, ls_date: null, ls_price: 0, _source_endpoint: "x"}
+          - {prop_id: "P2", fy: 2025, _extracted_run_id: "NEW", _extracted_at: "2026-12-21 12:00:00", _dlt_id: "d", loc_id: "F_762625_2963093", site_addr: "1 ELM ST", addr_num: "1", full_str: "ELM ST", location: null, use_code: "995", zoning: "NR", bld_area: 0, res_area: 0, units: 0, stories: "0", year_built: 0, style: null, lot_size: 0.1, bldg_val: 0, land_val: 0, other_val: 0, total_val: 0, ls_date: null, ls_price: 0, _source_endpoint: "x"}
+          - {prop_id: "P3", fy: 2025, _extracted_run_id: "NEW", _extracted_at: "2026-12-21 12:00:00", _dlt_id: "e", loc_id: "BAD", site_addr: "2 ELM ST", addr_num: "2", full_str: "ELM ST", location: "3", use_code: "1020", zoning: "NR", bld_area: 900, res_area: 900, units: 1, stories: "2.5", year_built: 1910, style: "Condo", lot_size: 0.05, bldg_val: 1, land_val: 1, other_val: 0, total_val: 2, ls_date: "notadate", ls_price: 650000, _source_endpoint: "x"}
+          - {prop_id: "P4", fy: 2025, _extracted_run_id: "NEW", _extracted_at: "2026-12-21 12:00:00", _dlt_id: "f", loc_id: "F_100_100", site_addr: "3 ELM ST", addr_num: "3", full_str: "ELM ST", location: null, use_code: "0322", zoning: "MR4", bld_area: 2000, res_area: 1000, units: 2, stories: "2", year_built: 1920, style: "Mixed", lot_size: 0.05, bldg_val: 1, land_val: 1, other_val: 0, total_val: 2, ls_date: null, ls_price: 0, _source_endpoint: "x"}
+      - input: ref('raw_somerville_assessor_use_codes')
+        rows:
+          - {use_code: "3260", use_desc: "Eating and Drinking Establishments", _extracted_run_id: "NEW"}
+          - {use_code: "0322", use_desc: "STORE/SHOP MDL-94", _extracted_run_id: "NEW"}
+      - input: ref('dim_ward')
+        rows:
+          - {ward: "2", geometry_wkt_wgs84: "POLYGON ((-71.2 42.3, -71.0 42.3, -71.0 42.45, -71.2 42.45, -71.2 42.3))"}
+    expect:
+      rows:
+        - {prop_id: "P1", ward: "2", site_address: "406 WASHINGTON ST", land_use_class: "commercial", use_description: "Eating and Drinking Establishments", stories: null, year_built: null, last_sale_date: "2016-11-22", last_sale_price: null, total_value: 1400000, quality: "ok"}
+        - {prop_id: "P2", ward: "2", site_address: "1 ELM ST", land_use_class: "exempt", use_description: null, stories: null, year_built: null, last_sale_date: null, last_sale_price: null, total_value: 0, quality: "suspect"}
+        - {prop_id: "P3", ward: null, site_address: "2 ELM ST", land_use_class: "residential", use_description: null, stories: 2.5, year_built: 1910, last_sale_date: null, last_sale_price: 650000, total_value: 2, quality: "invalid"}
+        - {prop_id: "P4", ward: null, site_address: "3 ELM ST", land_use_class: "mixed_use", use_description: "STORE/SHOP MDL-94", stories: 2.0, year_built: 1920, last_sale_date: null, last_sale_price: null, total_value: 2, quality: "ok"}

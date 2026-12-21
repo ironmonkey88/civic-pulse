@@ -267,3 +267,54 @@ councilor (receipts, expenditures, balances by filing).
 4. Update model/ontology.yaml (kinds: Campaign committee, Contribution, Expenditure; Committee belongs to Councilor) and
    sources.csv (status loaded), run scripts/build_model.py --rosetta, commit.
 
+## 2026-12-21-yb-assessor [DOING: built and tested off the box; waits for a session as ubuntu to apply and load] Assessor parcels: the commercial universe for the vacancy report
+Yu Bei order for step 1 of `2026-12-20-vacancy` (Universe), written by Chief on the app server 2026-12-21 from what the
+source shows; every field below was checked against the data, none guessed.
+- **Who / question:** Gordon's vacant-storefronts report (2026-12-20-vacancy): which parcels are ground-floor commercial,
+  by ward, before any sign-of-life check. Knowledge map `src_assessor`.
+- **Source:** City of Somerville open data `gw4w-w7cw` "FY2025 Tax Parcels" (https://data.somervillema.gov/d/gw4w-w7cw),
+  the assessor's data in the MassGIS Level 3 parcel standard: a 4.8 MB zip, `M274_parcels_CY25_FY25_sde.gdb`
+  (download `https://data.somervillema.gov/download/gw4w-w7cw/application%2Fzip`). Public, no auth. Licence: public
+  record, published on the city's open data portal (the portal states no other terms for this dataset).
+- **Freshness:** annual, one file per fiscal year (FY2025 file updated 2025-04-23). Loaded by hand when a new FY appears;
+  each load appended and kept (R10); silver reads the newest load per FY. Bronze freshness warn 400 d, error 760 d.
+- **Grain and keys:** one row per assessed property (`PROP_ID`; condo units are separate properties) per fiscal year.
+  `LOC_ID` (F_<x>_<y>, MA State Plane feet) is the parcel centroid; condo units share it. Use-code lookup M274UC_LUT.
+  Geography: centroid point -> ward via dim_ward (all 19,010 valid points fall in a ward).
+- **Personal data:** owner name, owner mailing address/city/state/ZIP/country, deed book/page. Bronze only; silver drops
+  them (test `assessor_silver_no_owner_columns`). Site addresses stay (properties, not people).
+- **Names:** slug `assessor`; bronze `main_bronze.raw_somerville_assessor_parcels_raw` and
+  `raw_somerville_assessor_use_codes_raw` (views `raw_somerville_assessor_parcels`, `raw_somerville_assessor_use_codes`);
+  silver `stg_assessor_parcels`. Conformed: `dim_ward`.
+- **Quirks:** 12 condo-master ids twice (use 995, value 0); `stories` '0' = not recorded; `location` is the unit;
+  ZIP mostly blank; city misspelt in 6 rows; sale dates back to 1863; parcel polygons unreadable by DuckDB spatial
+  (curved geometry), not needed. Sample: `docs/assessor/sample.csv`.
+
+**Reply (Chief, 2026-12-21, built in a scratch copy; this login can't write ~/civic-pulse or push):**
+- Built: `dlt/somerville_assessor_pipeline.py` (download, original to S3 write-once, both layers, row counts checked
+  against the geodatabase before and after loading), bronze views + schema (every column described, natural-key test
+  at warn, freshness), `stg_assessor_parcels` (7 rules in the header), the project's first dbt unit test
+  (`models/silver/unit_tests.yml`), singular tests for grain, no owner columns, bronze-to-silver reconciliation and
+  known answers, two evals (a01, a02; silver-only until a gold model exposes it), two limitations entries.
+  `dbt_project.yml` gains `on-run-start: LOAD spatial` (unit tests don't run model pre_hooks).
+- Test run on a copy of somerville.duckdb taken under the shared warehouse lock (S3 off, `--no-s3`): bronze 19,013 parcel
+  rows + 658 use codes, matching the source counts. Silver 19,001 properties: ok 18,986, suspect 12, invalid 3.
+  `dbt build` of the three models: PASS 19, WARN 0, ERROR 0; freshness PASS; privacy and known-answer tests PASS;
+  `dbt parse` clean; `dim_ward` + `fct_permits` rebuild with the new hook PASS 17.
+- **R15 cross-check:** bronze 19,013 rows = 19,001 distinct PROP_IDs = silver 19,001; total assessed value
+  $26,083,989,734 in bronze (each id once) and silver. The 12 repeated rows are the gap, each $0.
+- **Test cases:** 406 Washington St (The Biscuit) is use 3260 (eating and drinking), 3,318 sq ft, Ward 2: still a
+  restaurant parcel to the assessor six years after it closed, which is why step 2 (signs of life) is needed.
+  10 Prospect St is use 3420 (medical office), 196,495 sq ft, built 2021, Ward 2.
+- **Universe preview** (not yet the vacancy rule): commercial 592 properties on 518 parcel points, mixed use 251,
+  industrial 90. Commercial + mixed use by ward: 1:158, 2:211, 3:116, 4:75, 5:84, 6:138, 7:61.
+- **To apply (as ubuntu, between runs):**
+  ```
+  cd ~/civic-pulse && git am /path/to/patches/*.patch
+  .venv/bin/python dlt/somerville_assessor_pipeline.py
+  cd dbt && ../.venv/bin/dbt build --select raw_somerville_assessor_parcels+ raw_somerville_assessor_use_codes+ assessor_silver_no_owner_columns
+  ```
+  run.sh builds bronze and gold only, so silver is built by that command (annual source; not wired into run.sh).
+- **For Gordon:** (1) which codes make the "ground-floor commercial" universe: proposed all 3xxx except parking lots
+  (3370), land (39xx) and utilities, plus 0xxx mixed use (shops with flats above), and no 4xxx industrial; (2) the
+  file has no floor-of-use, so "ground floor" is inferred from use code and building type, confirm that's acceptable.

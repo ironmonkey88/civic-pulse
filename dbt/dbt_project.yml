@@ -11,6 +11,11 @@ analysis-paths: ['analyses']
 macro-paths: ['macros']
 snapshot-paths: ['snapshots']
 
+# DuckDB spatial for every run (2026-12-21, yb-assessor): unit tests don't run model pre_hooks, so a model
+# that uses st_* (stg_assessor_parcels, fct_permits) needs it loaded for the session. Already installed on the box.
+on-run-start:
+  - "LOAD spatial"
+
 target-path: 'target'
 clean-targets:
   - 'target'

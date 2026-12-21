@@ -138,3 +138,126 @@ models:
       - name: _dlt_id
         data_type: VARCHAR
         description: 'dlt row identifier -- retained for source-to-pipeline lineage.'
+
+  - name: stg_assessor_parcels
+    description: |
+      Silver: one row per assessed property per fiscal year, from the newest load of that year (ORDERS
+      2026-12-21-yb-assessor; first source of 2026-12-20-vacancy). Owner names, owner mailing addresses and
+      deed book/page are removed. Each parcel gets a WGS84 point from its MassGIS loc_id and a ward from
+      dim_ward; land_use_class comes from the MA DOR use code. FY2025: 19,001 properties from 19,013 bronze
+      rows (12 repeated condo-master ids kept once, quality suspect). Limitations:
+      docs/limitations/assessor-owner-data-in-bronze.md, docs/limitations/assessor-annual-snapshot.md.
+    columns:
+      - name: prop_id
+        data_type: VARCHAR
+        description: 'Assessor property id (MassGIS PROP_ID). Grain with fiscal_year: one row per property per fiscal year.'
+        data_tests:
+          - not_null
+      - name: fiscal_year
+        data_type: INTEGER
+        description: 'Fiscal year of the assessment.'
+        data_tests:
+          - not_null
+      - name: loc_id
+        data_type: VARCHAR
+        description: 'MassGIS parcel location id (F_<x>_<y>, MA State Plane feet). Condo units in one building share it.'
+      - name: latitude
+        data_type: DOUBLE
+        description: 'Parcel centroid latitude (WGS84), from loc_id; null when loc_id does not parse.'
+      - name: longitude
+        data_type: DOUBLE
+        description: 'Parcel centroid longitude (WGS84), from loc_id; null when loc_id does not parse.'
+      - name: ward
+        data_type: VARCHAR
+        description: 'Ward 1-7 the parcel centroid falls in (point in dim_ward polygon); null when there is no point.'
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ward')
+                field: ward
+      - name: site_address
+        data_type: VARCHAR
+        description: 'Site address, spaces collapsed. A property address, not a person.'
+      - name: address_number
+        data_type: VARCHAR
+        description: 'Street number of the site address.'
+      - name: street
+        data_type: VARCHAR
+        description: 'Street name of the site address.'
+      - name: unit
+        data_type: VARCHAR
+        description: 'Unit within the building (condo unit), when published.'
+      - name: use_code
+        data_type: VARCHAR
+        description: 'Assessor use code (MA DOR classification).'
+        data_tests:
+          - not_null
+      - name: use_description
+        data_type: VARCHAR
+        description: 'Use-code description from the lookup in the same load.'
+      - name: land_use_class
+        data_type: VARCHAR
+        description: 'Class from the first digit of use_code: mixed_use, residential, open_space, commercial, industrial, personal_property, forest, agricultural, recreational, exempt.'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['mixed_use', 'residential', 'open_space', 'commercial', 'industrial', 'personal_property', 'forest', 'agricultural', 'recreational', 'exempt']
+      - name: zoning
+        data_type: VARCHAR
+        description: 'Zoning district code as the assessor records it.'
+      - name: building_area_sqft
+        data_type: BIGINT
+        description: 'Building gross area, square feet.'
+      - name: residential_area_sqft
+        data_type: BIGINT
+        description: 'Residential living area, square feet.'
+      - name: units
+        data_type: BIGINT
+        description: 'Number of units.'
+      - name: stories
+        data_type: DOUBLE
+        description: 'Number of storeys; null where the source has 0 (not recorded).'
+      - name: year_built
+        data_type: BIGINT
+        description: 'Year built; null where the source has 0.'
+      - name: building_style
+        data_type: VARCHAR
+        description: 'Building style as the assessor records it.'
+      - name: lot_size_acres
+        data_type: DOUBLE
+        description: 'Lot size in acres.'
+      - name: building_value
+        data_type: BIGINT
+        description: 'Assessed building value, dollars.'
+      - name: land_value
+        data_type: BIGINT
+        description: 'Assessed land value, dollars.'
+      - name: other_value
+        data_type: BIGINT
+        description: 'Assessed value of other improvements, dollars.'
+      - name: total_value
+        data_type: BIGINT
+        description: 'Total assessed value, dollars.'
+      - name: last_sale_date
+        data_type: DATE
+        description: 'Last sale date; null when unknown or unparseable.'
+      - name: last_sale_price
+        data_type: BIGINT
+        description: 'Last sale price, dollars; null where the source has 0.'
+      - name: quality
+        data_type: VARCHAR
+        description: 'ok; suspect (property id repeated in the source, one row kept); missing (no use code or site address); invalid (no parcel point).'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ok', 'suspect', 'missing', 'invalid']
+      - name: _extracted_at
+        data_type: TIMESTAMP
+        description: 'When the pipeline run extracted the row (UTC).'
+      - name: _extracted_run_id
+        data_type: VARCHAR
+        description: 'Pipeline run id of the load this row comes from (the newest load of its fiscal year).'
+      - name: _source_endpoint
+        data_type: VARCHAR
+        description: 'Dataset page the file came from.'

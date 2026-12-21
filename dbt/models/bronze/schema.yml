@@ -108,6 +108,22 @@ sources:
           operational data carries that caveat. Audit columns:
           `_extracted_at`, `_extracted_run_id`, `_source_endpoint`. No
           `_first_seen_at` (replace mode wipes the table each ingest).
+      - name: raw_somerville_assessor_parcels_raw
+        description: |
+          dlt append target for the Somerville assessor's parcel data: Socrata `gw4w-w7cw` (FY2025 Tax Parcels),
+          a MassGIS Level 3 file geodatabase zip, layer M274Assess. One row per assessed property per load
+          (19,013 rows in FY2025). Annual source, loaded by hand with dlt/somerville_assessor_pipeline.py (not in
+          run.sh); each load is kept and the original zip goes to
+          s3://wongway-knowledge/civic-pulse/raw/assessor/<date>/. Carries owner names and mailing addresses as
+          published; silver removes them. ORDERS 2026-12-21-yb-assessor.
+        loaded_at_field: _extracted_at
+        freshness:
+          warn_after: {count: 400, period: day}
+          error_after: {count: 760, period: day}
+      - name: raw_somerville_assessor_use_codes_raw
+        description: |
+          dlt append target for the assessor's use-code lookup (MassGIS L3 layer M274UC_LUT): use code to
+          description, 658 rows. Loaded with the parcels, same run and cadence. ORDERS 2026-12-21-yb-assessor.
 
 models:
   - name: raw_311_requests
@@ -739,3 +755,132 @@ models:
       - name: _dlt_id
         data_type: VARCHAR
         description: 'dlt row identifier -- retained at every layer for source-to-pipeline lineage.'
+
+  - name: raw_somerville_assessor_parcels
+    description: |
+      Bronze passthrough view over raw_somerville_assessor_parcels_raw: every load, every source column,
+      owner data included (silver drops it). ORDERS 2026-12-21-yb-assessor.
+    columns:
+      - name: prop_id
+        description: 'Assessor property id (MassGIS PROP_ID, map_block_lot[_unit]). One per assessed property; FY2025 repeats 12 condo-master ids (use code 995).'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: loc_id
+        description: 'MassGIS parcel location id: F_<x>_<y>, the parcel centroid in MA State Plane Mainland feet (EPSG:2249). Several properties (condo units) share one.'
+      - name: bldg_val
+        description: 'Assessed building value, dollars.'
+      - name: land_val
+        description: 'Assessed land value, dollars.'
+      - name: other_val
+        description: 'Assessed value of other improvements, dollars.'
+      - name: total_val
+        description: 'Total assessed value, dollars.'
+      - name: fy
+        description: 'Fiscal year of the assessment (2025 for this file).'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: lot_size
+        description: 'Lot size, in the unit of lot_units (A = acres).'
+      - name: ls_date
+        description: 'Last sale date as published, text YYYYMMDD; null when unknown.'
+      - name: ls_price
+        description: 'Last sale price, dollars; 0 when unknown or a nominal transfer.'
+      - name: use_code
+        description: 'Assessor use code (MA DOR classification, four characters). First digit is the class: 0 mixed use, 1 residential, 3 commercial, 4 industrial, 9 exempt.'
+      - name: site_addr
+        description: 'Site (property) address as published.'
+      - name: addr_num
+        description: 'Street number of the site address.'
+      - name: full_str
+        description: 'Street name of the site address.'
+      - name: location
+        description: 'Unit or location within the building (condo unit number); mostly null.'
+      - name: city
+        description: 'City of the site address; spelling variants as published.'
+      - name: zip
+        description: 'ZIP code of the site address; mostly null in FY2025.'
+      - name: owner1
+        description: 'PERSONAL DATA: owner name as published. Never past bronze.'
+      - name: own_addr
+        description: 'PERSONAL DATA: owner mailing address. Never past bronze.'
+      - name: own_city
+        description: 'PERSONAL DATA: owner mailing city. Never past bronze.'
+      - name: own_state
+        description: 'PERSONAL DATA: owner mailing state. Never past bronze.'
+      - name: own_zip
+        description: 'PERSONAL DATA: owner mailing ZIP. Never past bronze.'
+      - name: own_co
+        description: 'PERSONAL DATA: owner mailing country. Never past bronze.'
+      - name: ls_book
+        description: 'Registry of Deeds book of the last sale (leads to the owner''s deed). Never past bronze.'
+      - name: ls_page
+        description: 'Registry of Deeds page of the last sale. Never past bronze.'
+      - name: zoning
+        description: 'Zoning district code as the assessor records it.'
+      - name: bld_area
+        description: 'Building gross area, square feet.'
+      - name: units
+        description: 'Number of units.'
+      - name: res_area
+        description: 'Residential living area, square feet.'
+      - name: style
+        description: 'Building style as the assessor records it.'
+      - name: stories
+        description: 'Number of storeys as text; ''0'' means not recorded (mostly condo units).'
+      - name: num_rooms
+        description: 'Number of rooms.'
+      - name: lot_units
+        description: 'Unit of lot_size (A = acres).'
+      - name: cama_id
+        description: 'Assessor''s CAMA system record id. Pipeline metadata; not for analysis.'
+      - name: town_id
+        description: 'MassGIS town id (274 = Somerville).'
+      - name: year_built
+        description: 'Year built; 0 when unknown.'
+      - name: _source_file
+        description: 'Zip and geodatabase the row was read from.'
+      - name: _source_layer
+        description: 'Geodatabase layer the row was read from (M274Assess).'
+      - name: _extracted_at
+        description: 'When the pipeline run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) that loaded the row; one load per run.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: _source_endpoint
+        description: 'Dataset page the file came from.'
+      - name: _dlt_load_id
+        description: 'dlt load identifier -- retained for source-to-pipeline lineage.'
+      - name: _dlt_id
+        description: 'dlt row identifier -- retained for source-to-pipeline lineage.'
+
+  - name: raw_somerville_assessor_use_codes
+    description: |
+      Bronze passthrough view over raw_somerville_assessor_use_codes_raw: the use-code lookup, every load.
+    columns:
+      - name: town_id
+        description: 'MassGIS town id (274 = Somerville).'
+      - name: use_code
+        description: 'Assessor use code, as in the parcels use_code.'
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: use_desc
+        description: 'Description of the use code as published (state DOR wording, or the assessor''s CAMA model labels such as STORE/SHOP MDL-94).'
+      - name: _source_file
+        description: 'Zip and geodatabase the row was read from.'
+      - name: _source_layer
+        description: 'Geodatabase layer the row was read from (M274UC_LUT).'
+      - name: _extracted_at
+        description: 'When the pipeline run extracted the row (UTC).'
+      - name: _extracted_run_id
+        description: 'Pipeline run id (ULID) that loaded the row.'
+      - name: _source_endpoint
+        description: 'Dataset page the file came from.'
+      - name: _dlt_load_id
+        description: 'dlt load identifier -- retained for source-to-pipeline lineage.'
+      - name: _dlt_id
+        description: 'dlt row identifier -- retained for source-to-pipeline lineage.'

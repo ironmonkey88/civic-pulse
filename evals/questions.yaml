@@ -412,3 +412,26 @@ questions:
       select incident_year, count(*) n from main_gold.fct_crime_incidents where incident_year between 2022 and 2026 group by 1 order by 1
     notes: Ben Wheeler, Oct/Nov 2026 newsletter — crime reports flat per the city, but residents said thefts went unreported.
     reviewed: true  # Gordon 2026-11-16 (CP-1): question approved; truth written by Claude, checked on the 2026-11-16 snapshot
+
+  # ---------------------------------------------------------------- assessor (ORDERS 2026-12-21-yb-assessor)
+  # Silver only today: these run once a gold model exposes stg_assessor_parcels to the snapshot (a later
+  # vacancy order). The same answers are a dbt test now (tests/singular/assessor_known_answers.sql).
+  - id: a01
+    tier: simple
+    question: How big is the building at 10 Prospect St, in square feet, according to the assessor?
+    answer_type: number
+    rel_tol: 0.01
+    truth_sql: select building_area_sqft from main_silver.stg_assessor_parcels where fiscal_year = 2025 and site_address = '10 PROSPECT ST'
+    notes: 196,495 sq ft in FY2025 (use 3420, medical office); the vacancy order says about 196,500 sq ft vacant lab and office.
+    reviewed: false
+
+  - id: a02
+    tier: simple
+    question: How many commercial and mixed-use properties does the assessor list in each ward (FY2025)?
+    answer_type: items
+    truth_sql: |
+      select ward from main_silver.stg_assessor_parcels
+      where fiscal_year = 2025 and land_use_class in ('commercial', 'mixed_use') and ward is not null group by 1 order by 1
+    match_prefix: "ward "
+    notes: FY2025 counts 1:158, 2:211, 3:116, 4:75, 5:84, 6:138, 7:61 (843 properties, condo units counted one each).
+    reviewed: false

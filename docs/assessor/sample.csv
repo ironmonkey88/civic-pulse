@@ -1,0 +1,12 @@
+prop_id,fiscal_year,ward,site_address,use_code,use_description,land_use_class,zoning,building_area_sqft,stories,year_built,total_value,quality
+90_C_4,2025,1,174 BROADWAY,0340,"Mixed Use (Primarily Commercial, some Industrial)",mixed_use,MR5,5129,3.0,1900,1098900,ok
+90_B_5,2025,1,188 BROADWAY,0332,AUTO REPR,mixed_use,MR5,8566,3.0,1950,846200,ok
+101_A_10,2025,1,53 MYSTIC AVE,3160,"Other Storage, Warehouse, and Distribution facilities (see also usecode 401)",commercial,ASMD,16248,1.0,1900,2562800,ok
+82_D_L4,2025,2,10 PROSPECT ST,3420,Medical Office Buildings,commercial,TOD100,196495,7.0,2021,91630800,ok
+82_C_7,2025,2,298 SOMERVILLE AVE,3320,Auto Repair Facilities,commercial,CC5,5358,1.0,1910,1850600,ok
+66_A_27_A,2025,2,406 WASHINGTON ST,3260,"Eating and Drinking Establishments - restaurants, diners, fast food establishments, bars, nightclubs",commercial,UR,3318,1.0,1900,689800,ok
+45_B_22,2025,2,526 SOMERVILLE AVE,3220,"Discount Stores, Junior Department Stores, Department Stores",commercial,CB,13636,1.0,1996,3039600,ok
+81_A_11_1,2025,3,"185 WASHINGTON ST #1",3270,RETAIL CND MDL-06,commercial,CCD55,2690,,2015,1070900,ok
+47_F_1,2025,4,158 JAQUES ST,0105,3 FAM MIX MDL-01,mixed_use,NR,7452,3.0,1920,1174200,ok
+59_C_4,2025,4,322 BROADWAY,3500,Property Used for Postal Services,commercial,MR5,8272,3.0,1900,1424600,ok
+32_A_8,2025,5,541 BROADWAY,3340,"Gasoline Service Stations - providing engine repair or maintenance services, and fuel products",commercial,MR4,0,,,428200,ok
