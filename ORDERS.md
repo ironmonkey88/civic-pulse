@@ -84,6 +84,14 @@ report ("our particular view on it"), and every ward councilor and Main Streets 
 - Each new source (assessor, Places, Street View, LoopNet) gets its own `yb-` order under the standard process, and
   its raw files go to S3 as in yb-council.
 
+**Reply (Chief, 2026-12-21): started with the assessor.** Order `2026-12-21-yb-assessor` (below) is the first source:
+built and tested off the box. The FY2025 parcel file gives 592 commercial and 251 mixed-use properties, 843 together,
+by ward 1:158, 2:211, 3:116, 4:75, 5:84, 6:138, 7:61. Both test cases are in it: The Biscuit (406 Washington St) is
+still a restaurant parcel to the assessor (use 3260, Ward 2), and 10 Prospect St is 196,495 sq ft (use 3420, Ward 2).
+The blind test is kept: no list of empty places was used or asked for. Next: the "ground-floor commercial" rule (the
+question in yb-assessor), then step 2's signs of life. Licences and permits are already loaded; Google Places and
+LoopNet each get their own yb- order, and LoopNet needs Gordon's call first because its terms forbid scraping.
+
 ## 2026-12-20-kmap [OPEN] Knowledge production map under /admin (Gordon only)
 Gordon, by voice, 2026-12-20: "build my own version [of the Knowledge Production Map] for Civic Pulse ... under an admin
 space. It doesn't have to be totally public." He also said it has to be "structurally sound": a table of pairs of data
@@ -239,6 +247,31 @@ folder, `~/oxygen-mvp -> civic-pulse` the link, origin points at the new URL (Go
 change awaiting Gordon's yes). Left: the unit/path rewrite and removing the link, compose.yml, and step 4.
 **Done when:** the repo, the folder and every live unit use civic-pulse, the old name appears only in history files, and a full
 `./run.sh` plus `curl https://somerville.thewongway.co/` (200) pass after the move.
+
+**Reply (Chief, on the app server, 2026-12-21): steps 2 and 4 are written as patches; compose.yml is drafted and waits for
+Gordon's yes.**
+- **Step 2 (commit "rename step 2"):** `/home/ubuntu/oxygen-mvp` -> `/home/ubuntu/civic-pulse` in 29 files: 10 systemd
+  units, 10 scripts, 7 dlt pipelines, nginx/somerville.conf, dbt/profiles.example.yml, evals/run_eval.py. The installed
+  units matched the repo before the change. `systemd-analyze verify` clean. The lock is the same file through the
+  link, so old and new units still exclude each other. **Keep the link** until (1) the venv is rebuilt (23
+  `.venv/bin` scripts have `#!/home/ubuntu/oxygen-mvp/.venv/...`), (2) `/etc/systemd/system/oxy.service`, which is
+  not in this repo and runs from the old path, is retired by no-oxygen, and (3) the live nginx site (line 44 alias)
+  is reinstalled from the repo file.
+- **Step 4 (commit "rename step 4"):** the name in 13 current docs, GitHub URLs and box paths. Kept on purpose:
+  - the `ssh oxygen-mvp` alias in Gordon's Mac `~/.ssh/config`, and the settings.json rules matching it
+  - the dead Tailscale name; all its remaining uses are Oxygen SPA links that no-oxygen removes
+  - AWS resource and key names, and Mac paths
+  - dated records (LOG.md, handoffs, migration notes, plans, audits, design reviews), same rule as docs/sessions
+- **compose.yml (wong-way-server, needs Gordon's yes):** a 3-line patch points the `civic-pulse-mcp` build at
+  `ironmonkey88/civic-pulse.git`, at the same pinned commit `2391bd6` (it exists in the renamed repo), plus the
+  README and Caddyfile comments. The image tag is unchanged, so applying it rebuilds and restarts nothing.
+- **Correction to the 12:09 note:** `/admin/` is no longer public; `/admin/*` returns 302 to sign-in (checked 2026-12-21).
+- **To apply step 2 (as ubuntu, between runs, after `git am`):**
+  ```
+  sudo cp ~/civic-pulse/systemd/*.service /etc/systemd/system/ && sudo systemctl daemon-reload
+  sudo cp ~/civic-pulse/nginx/somerville.conf /etc/nginx/sites-available/somerville && sudo nginx -t && sudo systemctl reload nginx
+  # later, when oxy.service is gone: rebuild .venv in ~/civic-pulse, then rm ~/oxygen-mvp
+  ```
 
 ## 2026-12-21-no-oxygen [OPEN] What still runs on Oxygen, then retire it
 Gordon 2026-12-21: drop Oxygen from the stack (Oxygen is no longer actively developed; since 2026-10-20 its parts are being
