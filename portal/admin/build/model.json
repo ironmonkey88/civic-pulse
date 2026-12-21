@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T21:22:28+00:00",
+ "generated_at": "2026-12-21T21:36:36+00:00",
  "version": 1,
  "updated": "2026-12-21",
  "entity_of_interest": "The city of Somerville as residents and their elected officials experience it: what people ask the city for, what happens on their streets, what gets built, how they feel about living here, and what their councilors decide. The model serves one question first: what is happening in my ward, and is it getting better or worse? Its first reader is Ward councilor Ben Wheeler (outcome: Gordon is his personal analyst); then residents, other councilors and the mayor's office. [GORDON 2026-11-21]",
@@ -278,11 +278,13 @@
    "label": "Property",
    "nature": "thing",
    "upper": "place",
-   "identity": "assessor parcel id [GORDON 2026-12-21] (permits carry only an address string until src_assessor loads)",
+   "identity": "prop_id, the assessor parcel id (map_block_lot, e.g. 66_A_27_A) [GORDON 2026-12-21]; each condo unit is its own property with a unit suffix, and units share one loc_id. One row per property per fiscal year.",
    "definition": "A lot or building in the city. Permits name its address; the vacancy report and property viewer need it as a thing of its own.",
    "in_data": {
+    "table": "main_silver.stg_assessor_parcels",
     "source": "src_assessor",
-    "source_status": "idea",
+    "table_file": "dbt/models/silver/stg_assessor_parcels.sql",
+    "source_status": "built",
     "source_name": "Assessor property records"
    },
    "tag": "[GORDON 2026-12-21] keyed on parcel id",
@@ -376,11 +378,13 @@
    "label": "Councilor",
    "nature": "role",
    "upper": "person",
-   "identity": "UNKNOWN (Legistar person id when src_legistar loads)",
+   "identity": "person_id (Legistar PersonId) and term start; to confirm (open question)",
    "definition": "A person serving on the City Council for a term, for one ward or at large.",
    "in_data": {
+    "table": "main_gold.dim_councilor",
     "source": "src_legistar",
-    "source_status": "ordered",
+    "table_file": "dbt/models/gold/dim_councilor.sql",
+    "source_status": "built",
     "source_name": "Legistar (matters sponsors votes minutes)"
    },
    "tag": "[INFERRED]",
@@ -572,7 +576,7 @@
    "rel": "is for",
    "to": "Property",
    "card": "many to 1",
-   "notes": "Joined on address text until the assessor's parcel id loads."
+   "notes": "Permits carry no parcel id: joined on address text to stg_assessor_parcels.site_address (not built yet)."
   },
   {
    "from": "Permit",
@@ -590,7 +594,8 @@
    "from": "Property",
    "rel": "is located in",
    "to": "Ward",
-   "card": "many to 1"
+   "card": "many to 0..1",
+   "notes": "Ward from the parcel centroid (loc_id); 3 of 19,001 FY2025 properties have no usable point."
   },
   {
    "from": "SurveyResult",
@@ -712,7 +717,7 @@
   }
  ],
  "open_questions": [
-  "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity.",
+  "Resident has no table. Councilor is main_gold.dim_councilor (yb-legistar, seeded from the city council page; all 11 match Legistar persons): confirm the Legistar person id as identity.",
   "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?",
   "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"
  ],
@@ -1358,8 +1363,5 @@
    "description": "Somerville 311 service request data"
   }
  ],
- "findings": [
-  "Property has no storage home yet (waits on src_assessor)",
-  "Councilor has no storage home yet (waits on src_legistar)"
- ]
+ "findings": []
 }

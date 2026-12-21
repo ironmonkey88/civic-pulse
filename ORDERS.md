@@ -91,6 +91,11 @@ still a restaurant parcel to the assessor (use 3260, Ward 2), and 10 Prospect St
 The blind test is kept: no list of empty places was used or asked for. Next: the "ground-floor commercial" rule (the
 question in yb-assessor), then step 2's signs of life. Licences and permits are already loaded; Google Places and
 LoopNet each get their own yb- order, and LoopNet needs Gordon's call first because its terms forbid scraping.
+Model (same patch set): `model/ontology.yaml` puts Property in `main_silver.stg_assessor_parcels`. Its identity is
+`prop_id`, the assessor parcel id (condo units each have one); Property is located in Ward 0..1 (3 without a point).
+Councilor goes into `main_gold.dim_councilor`. `python3 scripts/build_model.py` passes: 28 kinds, 24 relationships,
+30 measures, 9 rules; the two "no storage home" findings are gone. The Rosetta file in The-Wong-Way still needs
+`--rosetta` from a session that has that repo.
 
 ## 2026-12-20-kmap [OPEN] Knowledge production map under /admin (Gordon only)
 Gordon, by voice, 2026-12-20: "build my own version [of the Knowledge Production Map] for Civic Pulse ... under an admin

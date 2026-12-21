@@ -174,9 +174,9 @@ kinds:
       label: Property
       nature: thing
       upper: place
-      identity: "assessor parcel id [GORDON 2026-12-21] (permits carry only an address string until src_assessor loads)"
+      identity: "prop_id, the assessor parcel id (map_block_lot, e.g. 66_A_27_A) [GORDON 2026-12-21]; each condo unit is its own property with a unit suffix, and units share one loc_id. One row per property per fiscal year."
       definition: A lot or building in the city. Permits name its address; the vacancy report and property viewer need it as a thing of its own.
-      in_data: {source: src_assessor}
+      in_data: {table: main_silver.stg_assessor_parcels, source: src_assessor}
       tag: "[GORDON 2026-12-21] keyed on parcel id"
     - id: SurveyWave
       label: Survey wave
@@ -224,9 +224,9 @@ kinds:
       label: Councilor
       nature: role
       upper: person
-      identity: UNKNOWN (Legistar person id when src_legistar loads)
+      identity: person_id (Legistar PersonId) and term start; to confirm (open question)
       definition: A person serving on the City Council for a term, for one ward or at large.
-      in_data: {source: src_legistar}
+      in_data: {table: main_gold.dim_councilor, source: src_legistar}
       tag: "[INFERRED]"
     - id: Resident
       label: Resident
@@ -304,10 +304,10 @@ relationships:
   - {from: Offense, rel: belongs to, to: OffenseCategory, card: "many to 1"}
   - {from: Citation, rel: is located in, to: Ward, card: "many to 0..1"}
   - {from: Citation, rel: was issued on, to: Day, card: "many to 1"}
-  - {from: Permit, rel: is for, to: Property, card: "many to 1", notes: "Joined on address text until the assessor's parcel id loads."}
+  - {from: Permit, rel: is for, to: Property, card: "many to 1", notes: "Permits carry no parcel id: joined on address text to stg_assessor_parcels.site_address (not built yet)."}
   - {from: Permit, rel: is located in, to: Ward, card: "many to 0..1"}
   - {from: Permit, rel: was applied for on, to: Day, card: "many to 1"}
-  - {from: Property, rel: is located in, to: Ward, card: "many to 1"}
+  - {from: Property, rel: is located in, to: Ward, card: "many to 0..1", notes: "Ward from the parcel centroid (loc_id); 3 of 19,001 FY2025 properties have no usable point."}
   - {from: SurveyResult, rel: answers, to: SurveyQuestion, card: "many to 1"}
   - {from: SurveyResult, rel: belongs to, to: SurveyWave, card: "many to 1"}
   - {from: CityIndicator, rel: measures, to: IndicatorTopic, card: "many to 1"}
@@ -352,6 +352,6 @@ views:
   - {stakeholder: Gordon (builder), concern: "What is loaded, what each word and number means", view: "/admin/build/", level: storage + application}
 
 open_questions:
-  - "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity."
+  - "Resident has no table. Councilor is main_gold.dim_councilor (yb-legistar, seeded from the city council page; all 11 match Legistar persons): confirm the Legistar person id as identity."
   - "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?"
   - "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"
