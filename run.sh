@@ -160,10 +160,18 @@ if [ "$SNAP_EXIT" -ne 0 ]; then
     FAILED_TESTS+="dbt snapshot snap_311_status failed (exit $SNAP_EXIT): today's status changes not kept"$'\n'
 fi
 
-# Step 2: dbt run bronze + gold
+# Step 2: dbt run bronze + silver + gold. Models whose source was never loaded (Legistar, assessor: first load is by
+# hand) are skipped and reported, so a missing first load can't stop 311 and the rest.
 ERROR_STAGE="dbt_run_bronze_gold"
-echo "==> 2/10 dbt run --select bronze silver gold"
-( cd dbt && dbt run --select bronze silver gold )
+SKIP_MODELS="$(python scripts/unloaded_models.py)"
+EXCLUDE=()
+if [ -n "$SKIP_MODELS" ]; then
+    read -r -a SKIP_LIST <<< "$SKIP_MODELS"
+    EXCLUDE=(--exclude "${SKIP_LIST[@]}")
+    FAILED_TESTS+="models skipped, source not loaded yet: $SKIP_MODELS"$'\n'
+fi
+echo "==> 2/10 dbt run --select bronze silver gold ${EXCLUDE[*]}"
+( cd dbt && dbt run --select bronze silver gold "${EXCLUDE[@]}" )
 BRONZE_STATUS="success"
 GOLD_STATUS="success"
 
@@ -172,9 +180,9 @@ GOLD_STATUS="success"
 # was observed to trip the ERR trap on bash 5.x when the subshell exits
 # non-zero; the `|| ...` form is exempt from errexit per POSIX.
 ERROR_STAGE="dbt_test_bronze_gold"
-echo "==> 3/10 dbt test --select bronze silver gold (captured)"
+echo "==> 3/10 dbt test --select bronze silver gold ${EXCLUDE[*]} (captured)"
 DBT_TEST_EXIT=0
-( cd dbt && dbt test --select bronze silver gold ) || DBT_TEST_EXIT=$?
+( cd dbt && dbt test --select bronze silver gold "${EXCLUDE[@]}" ) || DBT_TEST_EXIT=$?
 echo "    dbt test exit code: $DBT_TEST_EXIT"
 if [ "$DBT_TEST_EXIT" -ne 0 ]; then
     FAILED_TESTS+="$(python scripts/failing_tests.py dbt/target/run_results.json)"$'\n'

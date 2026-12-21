@@ -336,6 +336,21 @@ value, not the most recent year's.
    `model/semantics.yaml` (label "value in the latest year" for the new one, "highest value for the topic" for the renamed).
 4. Run `python3 scripts/build_model.py` (must pass) and `./run.sh` stage 7 so /metrics shows both. Commit, push.
 
+**Reply (Chief, on the app server, 2026-12-21):**
+- Done as ordered: `highest_value_for_topic` (max, renamed), `latest_value_for_topic` (`type: custom`,
+  `sql: "arg_max(value, year)"`, the same form as `pct_top_two_box`), the limitation and the overlay labels.
+  `build_model.py` passes (31 measures, 14 labelled). Stage 7's generator wrote `portal/metrics.html` with both
+  (31 measures across 14 views). Copying it to /var/www needs the box: the next `./run.sh` does it.
+- **Read the data first: this showed a trap the order didn't foresee.** 21 of 25 topics have a Massachusetts comparator
+  row in the same years as Somerville's, so "group by topic" gives either geography. The order's check query
+  (`order by year desc limit 1`) has the same problem. Grouped by topic only:
+  Median Rent Overtime gives 1,762 (MA) vs Somerville's 2,517, and Median Household Income gives 103,960 (MA) vs
+  132,572. Population (Somerville only) is right: 81,036 (2024), where the old max gave 103,908. Grouped by topic and
+  geography, all three match the latest row. So the description and the overlay say "group by topic and geography".
+- **For Gordon:** keep that, or make the measure Somerville-only
+  (`arg_max(value, year) filter (where geography = 'Somerville')`)? The second can't return the state's value by
+  mistake, but it hides the comparator.
+
 ## 2026-12-21-yb-meetingdocs [OPEN] Agendas, minutes and transcripts for every city board
 Gordon 2026-12-21 ("Write both now"). Source `src_meetingdocs`: somervillema.gov/meetingdocs (Council, committees, School
 Committee, Planning Board, ZBA and about 20 more boards; agendas, minutes, materials, video links, CART transcripts). No API
@@ -361,20 +376,6 @@ councilor (receipts, expenditures, balances by filing).
    contributor town/occupation, never by person (rule R6). Ask Gordon before any page shows a donor by name.
 4. Update model/ontology.yaml (kinds: Campaign committee, Contribution, Expenditure; Committee belongs to Councilor) and
    sources.csv (status loaded), run scripts/build_model.py --rosetta, commit.
-**Reply (Chief, on the app server, 2026-12-21):**
-- Done as ordered: `highest_value_for_topic` (max, renamed), `latest_value_for_topic` (`type: custom`,
-  `sql: "arg_max(value, year)"`, the same form as `pct_top_two_box`), the limitation and the overlay labels.
-  `build_model.py` passes (31 measures, 14 labelled). Stage 7's generator wrote `portal/metrics.html` with both
-  (31 measures across 14 views). Copying it to /var/www needs the box: the next `./run.sh` does it.
-- **Read the data first: this showed a trap the order didn't foresee.** 21 of 25 topics have a Massachusetts comparator
-  row in the same years as Somerville's, so "group by topic" gives either geography. The order's check query
-  (`order by year desc limit 1`) has the same problem. Grouped by topic only:
-  Median Rent Overtime gives 1,762 (MA) vs Somerville's 2,517, and Median Household Income gives 103,960 (MA) vs
-  132,572. Population (Somerville only) is right: 81,036 (2024), where the old max gave 103,908. Grouped by topic and
-  geography, all three match the latest row. So the description and the overlay say "group by topic and geography".
-- **For Gordon:** keep that, or make the measure Somerville-only
-  (`arg_max(value, year) filter (where geography = 'Somerville')`)? The second can't return the state's value by
-  mistake, but it hides the comparator.
 
 ## 2026-12-21-yb-assessor [DOING: built and tested off the box; waits for a session as ubuntu to apply and load] Assessor parcels: the commercial universe for the vacancy report
 Yu Bei order for step 1 of `2026-12-20-vacancy` (Universe), written by Chief on the app server 2026-12-21 from what the
