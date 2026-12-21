@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T20:28:00+00:00",
+ "generated_at": "2026-12-21T20:37:27+00:00",
  "version": 1,
  "updated": "2026-12-21",
  "entity_of_interest": "The city of Somerville as residents and their elected officials experience it: what people ask the city for, what happens on their streets, what gets built, how they feel about living here, and what their councilors decide. The model serves one question first: what is happening in my ward, and is it getting better or worse? Its first reader is Ward councilor Ben Wheeler (outcome: Gordon is his personal analyst); then residents, other councilors and the mayor's office. [GORDON 2026-11-21]",
@@ -278,14 +278,14 @@
    "label": "Property",
    "nature": "thing",
    "upper": "place",
-   "identity": "UNKNOWN (an address string today; an assessor parcel id later)",
+   "identity": "assessor parcel id [GORDON 2026-12-21] (permits carry only an address string until src_assessor loads)",
    "definition": "A lot or building in the city. Permits name its address; the vacancy report and property viewer need it as a thing of its own.",
    "in_data": {
     "source": "src_assessor",
     "source_status": "idea",
     "source_name": "Assessor property records"
    },
-   "tag": "[INFERRED]",
+   "tag": "[GORDON 2026-12-21] keyed on parcel id",
    "layer": "application"
   },
   {
@@ -572,7 +572,7 @@
    "rel": "is for",
    "to": "Property",
    "card": "many to 1",
-   "notes": "Joined on address text until a parcel id exists (open question)."
+   "notes": "Joined on address text until the assessor's parcel id loads."
   },
   {
    "from": "Permit",
@@ -707,8 +707,7 @@
   }
  ],
  "open_questions": [
-  "Oxygen is leaving the stack, and the measures live in Airlayer .view.yml files (Oxygen's format). Keep those files as the measure source (plain YAML, the build reads them), or move measures to dbt's semantic layer or our own YAML? ORDERS 2026-12-21-no-oxygen should decide.",
-  "Property has no identity: permits carry an address string. The vacancy report and property viewer need the assessor parcel id as the key. Confirm parcel id when src_assessor loads.",
+  "Measures live in Airlayer .view.yml files (Oxygen's format). Gordon 2026-12-21 picked 'keep the .view.yml files', but on 2026-11-16 he chose ktx (MetricFlow metrics, same as the personal warehouse) as Civic Pulse's semantic layer (CP-8). Which stands? Asked again 2026-12-21.",
   "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity.",
   "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?",
   "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"
@@ -1216,7 +1215,9 @@
    "labelled": true,
    "avoid": [
     "latest value (it is the maximum",
-    "not the most recent year)"
+    {
+     "not the most recent year; fix ordered": "ORDERS 2026-12-21-kpi-latest)"
+    }
    ],
    "type": "max",
    "expr": "value",

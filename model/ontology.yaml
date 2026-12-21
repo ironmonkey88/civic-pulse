@@ -174,10 +174,10 @@ kinds:
       label: Property
       nature: thing
       upper: place
-      identity: UNKNOWN (an address string today; an assessor parcel id later)
+      identity: "assessor parcel id [GORDON 2026-12-21] (permits carry only an address string until src_assessor loads)"
       definition: A lot or building in the city. Permits name its address; the vacancy report and property viewer need it as a thing of its own.
       in_data: {source: src_assessor}
-      tag: "[INFERRED]"
+      tag: "[GORDON 2026-12-21] keyed on parcel id"
     - id: SurveyWave
       label: Survey wave
       nature: event
@@ -304,7 +304,7 @@ relationships:
   - {from: Offense, rel: belongs to, to: OffenseCategory, card: "many to 1"}
   - {from: Citation, rel: is located in, to: Ward, card: "many to 0..1"}
   - {from: Citation, rel: was issued on, to: Day, card: "many to 1"}
-  - {from: Permit, rel: is for, to: Property, card: "many to 1", notes: "Joined on address text until a parcel id exists (open question)."}
+  - {from: Permit, rel: is for, to: Property, card: "many to 1", notes: "Joined on address text until the assessor's parcel id loads."}
   - {from: Permit, rel: is located in, to: Ward, card: "many to 0..1"}
   - {from: Permit, rel: was applied for on, to: Day, card: "many to 1"}
   - {from: Property, rel: is located in, to: Ward, card: "many to 1"}
@@ -349,8 +349,7 @@ views:
   - {stakeholder: Gordon (builder), concern: "What is loaded, what each word and number means", view: "/admin/build/", level: storage + application}
 
 open_questions:
-  - "Oxygen is leaving the stack, and the measures live in Airlayer .view.yml files (Oxygen's format). Keep those files as the measure source (plain YAML, the build reads them), or move measures to dbt's semantic layer or our own YAML? ORDERS 2026-12-21-no-oxygen should decide."
-  - "Property has no identity: permits carry an address string. The vacancy report and property viewer need the assessor parcel id as the key. Confirm parcel id when src_assessor loads."
+  - "Measures live in Airlayer .view.yml files (Oxygen's format). Gordon 2026-12-21 picked 'keep the .view.yml files', but on 2026-11-16 he chose ktx (MetricFlow metrics, same as the personal warehouse) as Civic Pulse's semantic layer (CP-8). Which stands? Asked again 2026-12-21."
   - "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity."
   - "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?"
   - "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"

@@ -55,4 +55,4 @@ measures:
     avoid: [percent happy]
   - id: somerville_kpis.latest_value_for_topic
     label: highest value for the topic
-    avoid: [latest value (it is the maximum, not the most recent year)]
+    avoid: [latest value (it is the maximum, not the most recent year; fix ordered: ORDERS 2026-12-21-kpi-latest)]

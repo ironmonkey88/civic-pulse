@@ -227,3 +227,15 @@ Gordon 2026-12-21: "just like for race analyzer, add a build/admin page so we ca
 - **To do on the box:** `git pull`, reinstall the unit (`systemd/install.sh` or `sudo cp` + `daemon-reload`), run it once:
   `sudo systemctl start dashboard-refresh.service`, then check `https://somerville.thewongway.co/admin/build/` signed in
   (302 signed out) shows real row counts. If a raw table has no `_dlt_load_id`, its last load shows a dash: fine.
+
+## 2026-12-21-kpi-latest [OPEN] City indicators: a real "latest value" measure
+Gordon 2026-12-21 ("Add a real latest-year measure"): `somerville_kpis.latest_value_for_topic` is `max(value)`, the highest
+value, not the most recent year's.
+1. In `semantics/views/somerville_kpis.view.yml`: rename it `highest_value_for_topic` (same expr, description says highest),
+   and add `latest_value_for_topic` as `type: custom`, `sql: "arg_max(value, year)"` (DuckDB), description "Value in the most
+   recent year the topic has; group by topic". Check the custom form against how `pct_top_two_box` is written.
+2. Read the data first: for 3 topics, compare the new measure with `select topic, year, value ... order by year desc limit 1`.
+3. Update `docs/limitations/somerville-at-a-glance-uneven-year-coverage.md` (it describes the old measure) and the overlay in
+   `model/semantics.yaml` (label "value in the latest year" for the new one, "highest value for the topic" for the renamed).
+4. Run `python3 scripts/build_model.py` (must pass) and `./run.sh` stage 7 so /metrics shows both. Commit, push.
+
