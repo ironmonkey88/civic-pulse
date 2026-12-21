@@ -339,6 +339,9 @@ rules:
   - id: R7
     text: "Data changes only through the pipeline (dlt, then dbt, in run.sh order). Boards and pages hold no state and are rebuilt from the warehouse."
     tag: "[GORDON] CLAUDE.md run order"
+  - id: R9
+    text: "Measures are read from semantics/views/*.view.yml until CP-8 moves them to ktx (MetricFlow metrics in dbt, the same layer as the personal warehouse); then the build reads the dbt metrics instead. ORDERS no-oxygen keeps the .view.yml files until then."
+    tag: "[GORDON 2026-12-21] ktx stays the plan; yml for now"
   - id: R8
     text: "Every figure a reader sees carries its source and as-of date (the trust contract)."
     tag: "[GORDON] PHILOSOPHY.md / MVP.md trust contract"
@@ -349,7 +352,6 @@ views:
   - {stakeholder: Gordon (builder), concern: "What is loaded, what each word and number means", view: "/admin/build/", level: storage + application}
 
 open_questions:
-  - "Measures live in Airlayer .view.yml files (Oxygen's format). Gordon 2026-12-21 picked 'keep the .view.yml files', but on 2026-11-16 he chose ktx (MetricFlow metrics, same as the personal warehouse) as Civic Pulse's semantic layer (CP-8). Which stands? Asked again 2026-12-21."
   - "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity."
   - "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?"
   - "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"

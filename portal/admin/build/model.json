@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T20:37:39+00:00",
+ "generated_at": "2026-12-21T20:38:10+00:00",
  "version": 1,
  "updated": "2026-12-21",
  "entity_of_interest": "The city of Somerville as residents and their elected officials experience it: what people ask the city for, what happens on their streets, what gets built, how they feel about living here, and what their councilors decide. The model serves one question first: what is happening in my ward, and is it getting better or worse? Its first reader is Ward councilor Ben Wheeler (outcome: Gordon is his personal analyst); then residents, other councilors and the mayor's office. [GORDON 2026-11-21]",
@@ -681,6 +681,11 @@
    "tag": "[GORDON] CLAUDE.md run order"
   },
   {
+   "id": "R9",
+   "text": "Measures are read from semantics/views/*.view.yml until CP-8 moves them to ktx (MetricFlow metrics in dbt, the same layer as the personal warehouse); then the build reads the dbt metrics instead. ORDERS no-oxygen keeps the .view.yml files until then.",
+   "tag": "[GORDON 2026-12-21] ktx stays the plan; yml for now"
+  },
+  {
    "id": "R8",
    "text": "Every figure a reader sees carries its source and as-of date (the trust contract).",
    "tag": "[GORDON] PHILOSOPHY.md / MVP.md trust contract"
@@ -707,7 +712,6 @@
   }
  ],
  "open_questions": [
-  "Measures live in Airlayer .view.yml files (Oxygen's format). Gordon 2026-12-21 picked 'keep the .view.yml files', but on 2026-11-16 he chose ktx (MetricFlow metrics, same as the personal warehouse) as Civic Pulse's semantic layer (CP-8). Which stands? Asked again 2026-12-21.",
   "Councilor and Resident have no table. Councilor arrives with Legistar (yb-legistar); confirm the Legistar person id as identity.",
   "Precinct is not modelled. Councilor pages may want precinct-level maps; add a Precinct kind when the GIS layers load?",
   "'Complaint' is used loosely (rat complaints board) for 311 requests of one type. Keep 'complaint' only as a board title, or rename the board '311 rat requests'?"

@@ -211,6 +211,8 @@ replaced, starting with the rat-complaints board on dbt Charts).
    binary, `oxy start`/`serve`, its Postgres container, the Answer Agent, Data Apps under `apps/`, semantic `.view.yml`/
    `.topic.yml`, `/chat` route, `config.yml`). For each: still used by whom, replacement (dbt Charts board, civic-pulse-mcp,
    ktx semantic layer per the 2026-11-16 decision), or nothing.
+   Keep `semantics/views/*.view.yml` and `semantics/topics/`: they stay the measure source (read by `scripts/build_model.py`)
+   until CP-8 moves the measures to ktx (Gordon 2026-12-21: "ktx stays the plan; yml for now").
 2. Write the inventory as the reply here and stop for Gordon's go-ahead on what to switch off (a route or a service going away
    is a wong-way-server change too).
 3. Then: retire the Oxygen docs (STACK.md Oxygen sections, the MVP sequence in MVP.md/BUILD.md, docs/oxygen-docs mirror) to
