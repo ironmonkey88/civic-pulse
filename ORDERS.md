@@ -98,7 +98,7 @@ sources and knowledge products, and the map is drawn from those pairs.
   statuses come from real pipeline state (loaded/fresh) rather than hand-typed values.
 - Each knowledge product has a Work card (project-somerville-civic-analytics) that points back here.
 
-## 2026-12-21-inv-city [OPEN] Inventory of everything Somerville publishes, ranked for councilor pages
+## 2026-12-21-inv-city [DONE] Inventory of everything Somerville publishes, ranked for councilor pages
 Split out of `2026-12-20-yb-council` (item 4); comes first. Not a source build: one table, no pipeline.
 - **Output:** `docs/city-inventory.md` plus `docs/city-inventory.csv` (columns: source_id, name, publisher, url,
   format, cadence, history_from, personal_data, use_for_councilor_pages 1-5, cost_to_add 1-5, notes). Seed rows from
@@ -113,6 +113,9 @@ Split out of `2026-12-20-yb-council` (item 4); comes first. Not a source build: 
   clash in the reply for Gordon.
 - **Done when:** every row has all columns, the top 10 by use/cost are named in the reply, and each top-10 row says
   which `yb-` order it becomes.
+**Done 2026-12-21 (Chief, cloud):** `docs/city-inventory.csv` (37 sources, all columns) and `docs/city-inventory.md` (top 10,
+  each with its order; new orders proposed: `yb-meetingdocs`, `yb-ocpf`, and `yb-opentowns` after asking OpenTowns). 13 new
+  ids added to the knowledge map's `sources.csv` with 11 pairs. History dates marked "check" are unverified.
 
 ## 2026-12-21-yb-legistar [OPEN] Legistar: City Council matters, sponsors, votes, meetings
 Yu Bei order for item 1 of `2026-12-20-yb-council`. Work after `inv-city`.

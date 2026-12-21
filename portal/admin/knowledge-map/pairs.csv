@@ -51,3 +51,14 @@ src_311,kp_timelapse,primary
 src_crime,kp_timelapse,primary
 src_citations,kp_timelapse,primary
 src_permits,kp_timelapse,context
+src_meetingdocs,kp_councilor,primary
+src_meetingdocs,kp_promises,context
+src_wards,kp_councilor,primary
+src_wards,kp_resident_email,primary
+src_opentowns,kp_councilor,context
+src_school_budget,kp_budget,primary
+src_cip,kp_budget,primary
+src_cip,kp_promises,context
+src_cad,kp_councilor,context
+src_crashes,kp_councilor,context
+src_pb,kp_councilor,context

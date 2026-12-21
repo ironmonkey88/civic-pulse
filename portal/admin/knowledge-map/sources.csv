@@ -23,3 +23,16 @@ src_mapc,MAPC DataCommon,MAPC,regional data,idea,
 src_dese,School-by-school data,MA DESE,state data,idea,
 src_ocpf,Campaign finance,OCPF,state data,idea,Per councilor
 src_writers,Public resident writing,Reddit / Bluesky / Substack / Medium,publications,ordered,Ninja ranks 10-20 writers
+src_meetingdocs,Agendas Minutes & More (all boards),City of Somerville,public record,idea,somervillema.gov/meetingdocs; no API (city-inventory)
+src_wards,Ward boundaries,City of Somerville (Socrata),open data,loaded,Councilor-to-ward table hand-made
+src_opentowns,OpenTowns meeting summaries and transcripts,OpenTowns (volunteer),publications,idea,AI-made; ask before reuse
+src_school_budget,School budget book,Somerville Public Schools,publication,ordered,Part of yb-budget
+src_cip,Capital Investment Plan project lists,City of Somerville (ClearGov),publication,idea,
+src_cad,Police dispatch calls (CAD),City of Somerville (SODA),open data,ordered,CP-16
+src_crashes,Police crash reports,City of Somerville (SODA),open data,ordered,CP-16
+src_pb,Participatory budgeting,City of Somerville (SODA),open data,idea,Last update 2023-12
+src_bikeped,Bicycle and pedestrian counts,City of Somerville (SODA),open data,idea,
+src_parking_permits,Residential parking permits,City of Somerville (SODA),open data,idea,Stale since 2020
+src_city_surveys,Other city surveys,City of Somerville (SODA),open data,idea,Seven small one-off surveys
+src_gis_layers,GIS layers (neighborhoods precincts zoning),City of Somerville (Socrata),open data,idea,Mostly 2017
+src_web_analytics,City website analytics,City of Somerville (SODA),open data,idea,Stale since 2023
