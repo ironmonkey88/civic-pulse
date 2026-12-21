@@ -97,3 +97,85 @@ sources and knowledge products, and the map is drawn from those pairs.
   `bridge_source_product`) with relationship and unique tests, so the map is generated from the warehouse and the
   statuses come from real pipeline state (loaded/fresh) rather than hand-typed values.
 - Each knowledge product has a Work card (project-somerville-civic-analytics) that points back here.
+
+## 2026-12-21-inv-city [OPEN] Inventory of everything Somerville publishes, ranked for councilor pages
+Split out of `2026-12-20-yb-council` (item 4); comes first. Not a source build: one table, no pipeline.
+- **Output:** `docs/city-inventory.md` plus `docs/city-inventory.csv` (columns: source_id, name, publisher, url,
+  format, cadence, history_from, personal_data, use_for_councilor_pages 1-5, cost_to_add 1-5, notes). Seed rows from
+  `portal/admin/knowledge-map/sources.csv` so the ids match; add the new ones there too.
+- **Look at, at least:** somervillema.legistar.com (matters, votes, agendas, minutes); somervillema.gov/meetingdocs
+  (boards and commissions: agendas, minutes, CART transcripts, video, all on one listing); Granicus video; City TV;
+  city news and newsletters; data.somervillema.gov (its data.json lists every dataset); the budget pages
+  (somervillema.gov/budget, ClearGov); YTD budget reports; Capital Investment Plan lists; MAPC DataCommon; DESE;
+  MBTA; assessor; OCPF.
+- **Name clash to check:** a project already publishes "CivicPulse" AI meeting summaries for Somerville
+  (civic-pulse.github.io/somerville-ma). Record what it covers (it may be a source of transcripts) and flag the name
+  clash in the reply for Gordon.
+- **Done when:** every row has all columns, the top 10 by use/cost are named in the reply, and each top-10 row says
+  which `yb-` order it becomes.
+
+## 2026-12-21-yb-legistar [OPEN] Legistar: City Council matters, sponsors, votes, meetings
+Yu Bei order for item 1 of `2026-12-20-yb-council`. Work after `inv-city`.
+- **Who / question:** Gordon's councilor pages (Jesse Clingan, Ward 4, first): what each councilor sponsors, how they
+  vote, which committees they sit on, what gets referred and what stalls.
+- **Source:** City of Somerville on Granicus Legistar. Web UI somervillema.legistar.com. The public Legistar Web API
+  (webapi.legistar.com/v1/somervillema/...: bodies, events, eventitems, matters, mattersponsors, votes, persons) is the
+  expected route; it refused a cloud request on 2026-12-21 (403 at the CDN), so **test it from the box first**. If the
+  box is refused too, mark this order `[BLOCKED]` with the response, don't scrape the UI without Gordon's yes.
+  Public, no auth. Licence: public record (state the city's terms in the reply).
+- **Freshness:** new matters each regular meeting (twice a month, plus committees). Incremental by `LastModifiedUtc`
+  daily; matters change status after they are filed, so re-pull changed ones (merge on id) and keep each load (R10).
+- **Grain and keys:** one row per matter (`MatterId`, file number like 26-0005), per event (`EventId`), per event item,
+  per vote (event item x person), per sponsor (matter x person). Times in America/New_York as the city gives them.
+  Geography: none in the data; ward comes from the councilor (councilor-to-ward table in `yb-council`) and from
+  addresses in matter titles (later, not this order).
+- **Personal data:** councilors are public officials (names stay). Residents named in matter titles (claims,
+  appointments, licences, abutters) are removed from silver free text; keep the matter type.
+- **Names:** slug `legistar`; bronze `main_bronze.raw_legistar_<entity>_raw`; silver `stg_legistar_matters`,
+  `stg_legistar_events`, `stg_legistar_votes`, `stg_legistar_sponsors`, `stg_legistar_persons`. Conformed: `dim_date`;
+  a new `dim_councilor` (person, seat, ward, term) seeded from the city council page, checked against Legistar persons.
+- **Originals:** each API page as-is to `s3://wongway-knowledge/civic-pulse/raw/legistar/<date>/` (yb-council rule).
+- **Quirks to check and record:** how far back matters go; whether votes are filled for every meeting; agenda and
+  minutes PDFs (links only in this order); video links to Granicus.
+- **Evals:** at least two known answers, e.g. who sponsored matter 26-0005 and the date of the 2026-01-02 organizational
+  meeting.
+
+## 2026-12-21-yb-newsletters [OPEN] Councilor newsletters, one row per issue
+Yu Bei order for item 2 of `2026-12-20-yb-council`. Work after `yb-legistar`.
+- **Who / question:** councilor pages: what each councilor says the problems are, in their own words, over time.
+- **Source:** each councilor's own list. Known so far: Ben Wheeler's email list; Jon Link's Substack
+  (jonforsomerville.substack.com, public RSS at `/feed`). The rest come from Ninja (the-wong-way
+  `ninja/somerville-councilors/dossier.md`). Email lists arrive at a dedicated inbox Gordon signs up with at his desk;
+  that inbox and its credential are **not set up yet**, so the email part is `[BLOCKED]` on Gordon until he does.
+  Start with public RSS/web archives only.
+- **Freshness:** irregular, roughly weekly to monthly per councilor. Incremental by issue URL or message id; an issue
+  edited after sending keeps the first copy and stores the new one as a new dated original.
+- **Grain and key:** one row per issue (councilor, published_at, url or message id). Text kept in bronze only.
+- **Personal data:** newsletters name residents and small businesses. Silver keeps councilor, date, title, topic tags
+  and a link; free text with names of private people does not leave bronze.
+- **Names:** slug `newsletters`; bronze `raw_councilor_newsletters_raw`; silver `stg_councilor_newsletters`;
+  conformed `dim_councilor`, `dim_date`.
+- **Originals:** every issue (HTML or .eml) to `s3://wongway-knowledge/civic-pulse/raw/newsletters/<date>/`.
+- **Quirks:** Substack paywalled posts (store the public part only); a councilor with no newsletter gets a row in
+  `dim_councilor` saying so, not a gap.
+
+## 2026-12-21-yb-budget [OPEN] City budget book as tables
+Yu Bei order for item 3 of `2026-12-20-yb-council`. Work after `yb-newsletters`.
+- **Who / question:** councilor pages and a budget explorer (knowledge map `kp_budget`): where the money goes by
+  department and program, year over year, and what each ward is on the hook for. Ben Wheeler chairs Finance (verify the
+  current chair in the reply).
+- **Source:** City of Somerville Finance Department. somervillema.gov/budget links the FY27 and FY26 digital budget books
+  on ClearGov and an FY27 PDF. Prefer a structured route (ClearGov export or CSV) over parsing the PDF; say which was
+  used and why. Also on the Finance page: year-to-date budget reports (PDF) and Capital Investment Plan project lists.
+  Somerville Public Schools publishes its own FY27 budget book (somerville.k12.ma.us); in scope as a second table, same
+  order. Public, no auth.
+- **Freshness:** yearly (proposed in spring, adopted by the end of June), plus amendments; YTD reports monthly. Load
+  every fiscal year available; a re-issued book is a new dated original, and silver keeps `stage` (proposed / adopted /
+  amended).
+- **Grain and key:** one row per fiscal year x stage x department x program x line item, amount in dollars. Personal
+  data: none expected; salary lines that name one person are rolled up to the position title.
+- **Names:** slug `budget`; bronze `raw_city_budget_raw`, `raw_school_budget_raw`; silver `stg_city_budget_lines`,
+  `stg_school_budget_lines`; conformed `dim_fiscal_year` (new), `dim_department` (new).
+- **Originals:** every PDF and export to `s3://wongway-knowledge/civic-pulse/raw/budget/<date>/`.
+- **Check:** totals in silver match the book's stated totals per department and in all (FY26 operating budget passed at
+  $380.1 million; FY27 proposed at $394 million). Off by more than rounding = `invalid`, and the order stays open.
