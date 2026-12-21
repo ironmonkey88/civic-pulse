@@ -67,3 +67,5 @@ portal/erd-tier-*.mmd
 docs/limitations/_index.yaml
 data/run_status.txt
 data/deploy_status.txt
+
+portal/admin/build/status.local.json

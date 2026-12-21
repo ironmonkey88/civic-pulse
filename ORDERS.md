@@ -215,3 +215,15 @@ replaced, starting with the rat-complaints board on dbt Charts).
    is a wong-way-server change too).
 3. Then: retire the Oxygen docs (STACK.md Oxygen sections, the MVP sequence in MVP.md/BUILD.md, docs/oxygen-docs mirror) to
    `docs/history/`, and rewrite the stack table in CLAUDE.md around dlt, DuckDB, dbt, dbt Charts and the MCP server.
+
+## 2026-12-21-build-page [OPEN] Build page under /admin/build/ (what's loaded, plus the KPM)
+Gordon 2026-12-21: "just like for race analyzer, add a build/admin page so we can easily see what's loaded. include the KPM".
+- Built in the cloud: `portal/admin/build/index.html` (stats, what's loaded per raw table with row count and last load and its
+  SQL, source freshness checks, sources by status with filters, products and what feeds them, the stack) and
+  `scripts/generate_build_status.py`, which syncs `portal/admin/**` to `/var/www/somerville/admin/` and writes
+  `admin/build/status.json` read-only from the warehouse. Tested against a throwaway DuckDB; page rendered with no errors.
+- `systemd/dashboard-refresh.service` gains a second ExecStart for it (every 15 min, shared warehouse lock). This also
+  closes the kmap order's "add it to the deploy step".
+- **To do on the box:** `git pull`, reinstall the unit (`systemd/install.sh` or `sudo cp` + `daemon-reload`), run it once:
+  `sudo systemctl start dashboard-refresh.service`, then check `https://somerville.thewongway.co/admin/build/` signed in
+  (302 signed out) shows real row counts. If a raw table has no `_dlt_load_id`, its last load shows a dash: fine.

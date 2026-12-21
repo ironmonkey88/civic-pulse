@@ -22,5 +22,7 @@ User=ubuntu
 WorkingDirectory=/home/ubuntu/oxygen-mvp
 EnvironmentFile=/etc/environment
 ExecStart=/usr/bin/flock -s -n -E 75 /home/ubuntu/oxygen-mvp/data/.warehouse.lock /home/ubuntu/oxygen-mvp/.venv/bin/python /home/ubuntu/oxygen-mvp/scripts/generate_admin_dashboard.py
+# Build page status (admin/build/status.json) and the static admin pages (build page, knowledge map); 2026-12-21.
+ExecStart=/usr/bin/flock -s -n -E 75 /home/ubuntu/oxygen-mvp/data/.warehouse.lock /home/ubuntu/oxygen-mvp/.venv/bin/python /home/ubuntu/oxygen-mvp/scripts/generate_build_status.py
 StandardOutput=journal
 StandardError=journal

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it is built · Civic Pulse</title>
+<style>
+:root{--ink:#14213d;--mut:#5c6b80;--line:#d6dce5;--bg:#f7f8fa;--card:#fff;--hi:#1c458f;--ok:#2d7d46;--warn:#b7791f;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 24px 48px}
+h1{margin:0 0 6px;font-size:28px}
+h2{font-size:18px;margin:28px 0 10px}
+.sub,.note{color:var(--mut);margin:0 0 6px}
+.note{font-size:13px}
+nav{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 4px;font-size:14px}
+nav a{color:var(--hi)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.stats b{display:block;font-size:22px}
+.stats span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--hi)}
+.card h3{margin:0 0 4px;font-size:16px;color:var(--hi)}
+.card p{margin:0;font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#eef1f5;position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.loaded{background:var(--ok)}.ordered{background:var(--hi)}.blocked{background:var(--bad)}.idea{background:#8a94a6}
+.healthy,.ok{background:var(--ok)}.stale,.warn{background:var(--warn)}.error,.failed{background:var(--bad)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
+.filters button.on{background:var(--hi);color:#fff;border-color:var(--hi)}
+code{font-size:12px;background:#eef1f5;padding:1px 4px;border-radius:4px}
+details summary{cursor:pointer;color:var(--mut);font-size:12px}
+.err{color:var(--bad)}
+</style>
+</head>
+<body><div class="wrap">
+<h1>How it is built</h1>
+<p class="sub">What Civic Pulse has loaded, what it is waiting on, and how the sources feed the products. For Gordon; on the private network only.</p>
+<nav><a href="/admin/">DBA dashboard</a><a href="../knowledge-map/">Knowledge Production Map</a><a href="/trust">Trust</a><a href="/profile">Profile</a><a href="/erd">ERD</a><a href="/docs/">dbt docs</a></nav>
+
+<div class="stats" id="stats"></div>
+
+<h2>The parts</h2>
+<div class="grid">
+ <a class="card" href="../knowledge-map/"><h3>Knowledge Production Map</h3><p id="kpm-sum">Every data source linked to the knowledge products it feeds, drawn from three tables (sources, products, pairs).</p></a>
+ <a class="card" href="#loaded"><h3>What's loaded</h3><p>Every table in the warehouse's raw layer with its row count and last load, straight from the warehouse.</p></a>
+ <a class="card" href="#sources"><h3>Sources and status</h3><p>Every source we know of: loaded, ordered, blocked or just an idea, and what it feeds.</p></a>
+ <a class="card" href="/admin/"><h3>DBA dashboard</h3><p>Pipeline runs, tests, freshness, warehouse size: is it healthy right now.</p></a>
+</div>
+
+<h2 id="loaded">What's loaded</h2>
+<p class="note" id="loaded-note">Reading the warehouse status…</p>
+<div class="scroll"><table id="loaded-t"></table></div>
+
+<h2>Source freshness checks</h2>
+<p class="note">The latest hourly check of each city endpoint (main_admin.fct_source_health_raw).</p>
+<div class="scroll"><table id="health-t"></table></div>
+
+<h2 id="sources">Sources and status</h2>
+<p class="note">From the knowledge map's <code>sources.csv</code>; status is typed by hand there, except that a source with a loaded table above is shown as loaded. The full inventory with scores is <code>docs/city-inventory.csv</code> in the repo.</p>
+<div class="filters" id="filters"></div>
+<div class="scroll"><table id="src-t"></table></div>
+
+<h2>Knowledge products</h2>
+<div class="scroll"><table id="kp-t"></table></div>
+
+<h2>The stack</h2>
+<div class="scroll"><table>
+<tr><th>Layer</th><th>Tool</th><th>Where</th></tr>
+<tr><td>Ingestion</td><td>dlt, one pipeline per source</td><td><code>dlt/*.py</code></td></tr>
+<tr><td>Warehouse</td><td>DuckDB, one file, one writer at a time (lock)</td><td><code>data/somerville.duckdb</code></td></tr>
+<tr><td>Transformation</td><td>dbt Core: bronze, silver, gold, admin</td><td><code>dbt/models/</code></td></tr>
+<tr><td>Orchestration</td><td><code>run.sh</code> daily 06:00 New York, plus health and dashboard timers</td><td><code>systemd/</code></td></tr>
+<tr><td>Boards</td><td>dbt Charts (replacing Oxygen Data Apps)</td><td><code>charts/</code></td></tr>
+<tr><td>Access for agents</td><td>civic-pulse-mcp (read-only warehouse snapshot)</td><td>wong-way-server</td></tr>
+<tr><td>Web</td><td>nginx behind Caddy at somerville.thewongway.co; /admin on the private network only</td><td><code>nginx/somerville.conf</code></td></tr>
+</table></div>
+<p class="note" style="margin-top:20px">Status comes from <code>scripts/generate_build_status.py</code> (every 15 minutes with the DBA dashboard). Source and product lists come from <code>portal/admin/knowledge-map/*.csv</code>: edit those, not this page.</p>
+</div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function csv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}const h=rows.shift();return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]||''])))}
+const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.text()});
+const ago=s=>{if(!s)return'—';const h=(Date.now()-Date.parse(s))/36e5;return h<1?Math.round(h*60)+' min ago':h<48?Math.round(h)+' h ago':Math.round(h/24)+' days ago'};
+const day=s=>s?new Date(s).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—';
+(async()=>{
+ const [S,P,E]=await Promise.all(['../knowledge-map/sources.csv','../knowledge-map/products.csv','../knowledge-map/pairs.csv'].map(u=>get(u).then(csv)));
+ let st=null;try{st=JSON.parse(await get('status.json'))}catch(e){document.getElementById('loaded-note').innerHTML='<span class="err">No warehouse status yet ('+esc(e.message)+'). It is written by scripts/generate_build_status.py on the box.</span>'}
+ const loadedIds=new Set((st?.tables||[]).filter(t=>t.source_id&&t.rows>0).map(t=>t.source_id));
+ S.forEach(s=>{if(loadedIds.has(s.source_id))s.status='loaded'});
+ const name=Object.fromEntries(S.map(s=>[s.source_id,s.name])),pname=Object.fromEntries(P.map(p=>[p.product_id,p.name]));
+ const feeds=id=>E.filter(e=>e.source_id===id).map(e=>pname[e.product_id]+(e.role==='context'?' (context)':'')).join(', ')||'—';
+ const uses=id=>E.filter(e=>e.product_id===id).map(e=>name[e.source_id]+(e.role==='context'?' (context)':'')).join(', ')||'—';
+ const count=k=>S.filter(s=>s.status===k).length;
+ const rows=(st?.tables||[]).reduce((a,t)=>a+(t.rows||0),0);
+ document.getElementById('stats').innerHTML=[[count('loaded'),'sources loaded'],[count('ordered'),'ordered'],[count('blocked'),'blocked'],[count('idea'),'ideas'],[P.length,'knowledge products'],[E.length,'source-product pairs'],[st?rows.toLocaleString():'—','raw rows'],[st?ago(st.last_run?.started_at):'—','last pipeline run']].map(([n,t])=>`<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');
+ document.getElementById('kpm-sum').textContent=`${S.length} sources, ${P.length} knowledge products, ${E.length} pairs. Click any source or product to see what it feeds or depends on.`;
+ if(st){
+  document.getElementById('loaded-note').textContent=`Warehouse ${st.warehouse_mb} MB. Last pipeline run ${day(st.last_run?.started_at)}: ${st.last_run?.status||'—'}. Status read ${ago(st.generated_at)}.`;
+  document.getElementById('loaded-t').innerHTML='<tr><th>Table</th><th>Source</th><th>Rows</th><th>Last loaded</th><th>SQL</th></tr>'+st.tables.map(t=>`<tr><td><code>${esc(t.table)}</code></td><td>${esc(name[t.source_id]||'—')}</td><td class="n">${(t.rows??0).toLocaleString()}</td><td>${t.last_loaded?esc(day(t.last_loaded))+' <small>('+ago(t.last_loaded)+')</small>':'—'}</td><td><details><summary>show</summary><code>${esc(t.sql)}</code></details></td></tr>`).join('');
+  const H=st.source_health?.rows||[];
+  document.getElementById('health-t').innerHTML=H.length?'<tr><th>Endpoint</th><th>Status</th><th>Hours since the city updated it</th><th>Checked</th></tr>'+H.map(h=>`<tr><td>${esc(h.endpoint)}</td><td><span class="pill ${esc(h.status)}">${esc(h.status)}</span></td><td class="n">${h.hours_since_update??'—'}</td><td>${esc(ago(h.checked_at))}</td></tr>`).join(''):'<tr><td>No checks recorded.</td></tr>';
+ }
+ const order={loaded:0,ordered:1,blocked:2,idea:3};let f='all';
+ const draw=()=>{document.getElementById('src-t').innerHTML='<tr><th>Source</th><th>Status</th><th>Owner</th><th>Feeds</th><th>Notes</th></tr>'+S.filter(s=>f==='all'||s.status===f).sort((a,b)=>(order[a.status]??9)-(order[b.status]??9)||a.name.localeCompare(b.name)).map(s=>`<tr><td><b>${esc(s.name)}</b><br><small><code>${esc(s.source_id)}</code></small></td><td><span class="pill ${esc(s.status)}">${esc(s.status)}</span></td><td>${esc(s.owner)}</td><td>${esc(feeds(s.source_id))}</td><td>${esc(s.notes)}</td></tr>`).join('');
+  document.getElementById('filters').innerHTML=['all','loaded','ordered','blocked','idea'].map(k=>`<button class="${k===f?'on':''}" data-f="${k}">${k}${k==='all'?'':' ('+count(k)+')'}</button>`).join('')};
+ document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;draw()}});
+ draw();
+ document.getElementById('kp-t').innerHTML='<tr><th>Product</th><th>Built from</th></tr>'+P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(uses(p.product_id))}</td></tr>`).join('');
+})().catch(e=>{document.getElementById('stats').innerHTML='<span class="err">Could not load the page data: '+esc(e.message)+'</span>'});
+</script>
+</body>
+</html>
