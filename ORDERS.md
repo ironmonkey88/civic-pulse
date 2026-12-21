@@ -241,3 +241,29 @@ value, not the most recent year's.
    `model/semantics.yaml` (label "value in the latest year" for the new one, "highest value for the topic" for the renamed).
 4. Run `python3 scripts/build_model.py` (must pass) and `./run.sh` stage 7 so /metrics shows both. Commit, push.
 
+## 2026-12-21-yb-meetingdocs [OPEN] Agendas, minutes and transcripts for every city board
+Gordon 2026-12-21 ("Write both now"). Source `src_meetingdocs`: somervillema.gov/meetingdocs (Council, committees, School
+Committee, Planning Board, ZBA and about 20 more boards; agendas, minutes, materials, video links, CART transcripts). No API
+found from the cloud (docs/city-inventory.md).
+1. From the box, look for a JSON or RSS feed behind the listing before scraping (browser network tab equivalent: fetch the
+   listing page and its XHR calls). Check the site's robots.txt and terms; stop and report if they forbid it.
+2. dlt load of the listing as `main_bronze.raw_meetingdocs` (one row per document: board, meeting date, type, title, URL);
+   documents themselves (PDF, transcript) to S3 `wongway-knowledge/files/civic-pulse/meetingdocs/` only once 1 is clear,
+   new or changed files only. Daily, polite rate (one request a second).
+3. Start with the City Council and its committees for the last 2 years; widen once that works.
+4. Update model/ontology.yaml (new kinds: Board, Meeting, Meeting document; Meeting links to Board and Day) and
+   portal/admin/knowledge-map/sources.csv (status loaded), run scripts/build_model.py --rosetta, commit.
+Overlaps Legistar (yb-legistar) for the Council: Legistar is the source of truth for matters and votes; this one for
+documents and the other boards.
+
+## 2026-12-21-yb-ocpf [OPEN] Campaign finance for councilors (OCPF)
+Gordon 2026-12-21 ("Write both now"). Source `src_ocpf`: Massachusetts Office of Campaign and Political Finance, per
+councilor (receipts, expenditures, balances by filing).
+1. From the box, find OCPF's bulk downloads or report search export for Somerville candidates (city council, mayor). Prefer
+   the published bulk data over page scraping. Read the terms.
+2. dlt load as `main_bronze.raw_ocpf_filers` and `main_bronze.raw_ocpf_items` (one row per receipt or expenditure), monthly.
+3. Contributors are private people: keep names and addresses in bronze only; gold aggregates by councilor, period and
+   contributor town/occupation, never by person (rule R6). Ask Gordon before any page shows a donor by name.
+4. Update model/ontology.yaml (kinds: Campaign committee, Contribution, Expenditure; Committee belongs to Councilor) and
+   sources.csv (status loaded), run scripts/build_model.py --rosetta, commit.
+

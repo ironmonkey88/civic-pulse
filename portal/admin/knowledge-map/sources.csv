@@ -21,9 +21,9 @@ src_osm,OpenStreetMap street network,OpenStreetMap,open data,idea,Walk network
 src_epa,EPA National Walkability Index,EPA,federal data,idea,Baseline score
 src_mapc,MAPC DataCommon,MAPC,regional data,idea,
 src_dese,School-by-school data,MA DESE,state data,idea,
-src_ocpf,Campaign finance,OCPF,state data,idea,Per councilor
+src_ocpf,Campaign finance,OCPF,state data,ordered,Per councilor
 src_writers,Public resident writing,Reddit / Bluesky / Substack / Medium,publications,ordered,Ninja ranks 10-20 writers
-src_meetingdocs,Agendas Minutes & More (all boards),City of Somerville,public record,idea,somervillema.gov/meetingdocs; no API (city-inventory)
+src_meetingdocs,Agendas Minutes & More (all boards),City of Somerville,public record,ordered,somervillema.gov/meetingdocs; no API (city-inventory)
 src_wards,Ward boundaries,City of Somerville (Socrata),open data,loaded,Councilor-to-ward table hand-made
 src_opentowns,OpenTowns meeting summaries and transcripts,OpenTowns (volunteer),publications,idea,AI-made; ask before reuse
 src_school_budget,School budget book,Somerville Public Schools,publication,ordered,Part of yb-budget
