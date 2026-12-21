@@ -65,7 +65,11 @@ measures:
     type: count_distinct
     description: "Distinct years observed across all topics."
     expr: year
-  - name: latest_value_for_topic
+  - name: highest_value_for_topic
     type: max
-    description: "Maximum `value` across the topic. For time-series topics with one observation per year (Population, Median Household Income, etc.), MAX surfaces the most recent observation when filtered to that topic. For categorical topics with multiple values per year, prefer querying the fact directly."
+    description: "Highest `value` the topic has ever had (MAX over every year), not the most recent one: for most topics the highest year is not the latest. Group by topic and geography (Somerville and Massachusetts rows share years). Renamed from latest_value_for_topic 2026-12-21 (ORDERS 2026-12-21-kpi-latest)."
     expr: value
+  - name: latest_value_for_topic
+    type: custom
+    sql: "arg_max(value, year)"
+    description: "Value in the most recent year the topic has. Group by topic AND geography: 21 of 25 topics carry a Massachusetts comparator row in the same years, and grouped by topic alone it returns either geography's value (for Median Rent Overtime it gave Massachusetts' 1,762 instead of Somerville's 2,517). Categorical topics (Age Group, Race & Ethnicity...) have several rows per year: query the fact with a category instead. Added 2026-12-21 (ORDERS 2026-12-21-kpi-latest)."

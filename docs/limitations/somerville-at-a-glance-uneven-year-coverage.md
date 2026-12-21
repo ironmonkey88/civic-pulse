@@ -70,10 +70,17 @@ matches the source's full natural key.
 - **Use `dim_kpi_topic.observation_count` as a reliability heuristic**:
   topics with 30+ observations have consistent annual coverage
   2010-2024. Topics with <30 observations are partial or 2024-only.
-- **`latest_value_for_topic` measure** in the semantic view uses
-  `max(value)` and is most reliable when filtered to a single
-  time-series topic. For categorical topics, query the fact directly
-  with a year filter.
+- **Two measures, since 2026-12-21 (ORDERS 2026-12-21-kpi-latest).**
+  `highest_value_for_topic` is `max(value)`: the highest value the topic
+  ever had, not the latest (it used to be called `latest_value_for_topic`,
+  which was wrong for every topic whose peak isn't its last year, e.g.
+  Population peaked at 103,908, while 2024 is 81,036).
+  `latest_value_for_topic` is `arg_max(value, year)`: the value in the most
+  recent year. **Group both by topic and geography**: 21 of 25 topics carry a
+  Massachusetts comparator in the same years, and grouped by topic alone
+  the latest value can be the state's (Median Rent Overtime 2024: Somerville
+  2,517, Massachusetts 1,762). For categorical topics (several rows per year)
+  query the fact directly with a year and category filter.
 
 ## Status
 

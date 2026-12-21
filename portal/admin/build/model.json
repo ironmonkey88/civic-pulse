@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T21:36:36+00:00",
+ "generated_at": "2026-12-21T21:36:37+00:00",
  "version": 1,
  "updated": "2026-12-21",
  "entity_of_interest": "The city of Somerville as residents and their elected officials experience it: what people ask the city for, what happens on their streets, what gets built, how they feel about living here, and what their councilors decide. The model serves one question first: what is happening in my ward, and is it getting better or worse? Its first reader is Ward councilor Ben Wheeler (outcome: Gordon is his personal analyst); then residents, other councilors and the mayor's office. [GORDON 2026-11-21]",
@@ -1218,17 +1218,37 @@
    ]
   },
   {
-   "id": "somerville_kpis.latest_value_for_topic",
-   "name": "latest_value_for_topic",
+   "id": "somerville_kpis.highest_value_for_topic",
+   "name": "highest_value_for_topic",
    "label": "highest value for the topic",
    "labelled": true,
    "avoid": [
-    "latest value (it is the maximum, not the most recent year; fix ordered in ORDERS 2026-12-21-kpi-latest)"
+    "latest value (it is the maximum over all years, not the most recent year)"
    ],
    "type": "max",
    "expr": "value",
    "filters": [],
-   "definition": "Maximum `value` across the topic. For time-series topics with one observation per year (Population, Median Household Income, etc.), MAX surfaces the most recent observation when filtered to that topic. For categorical topics with multiple values per year, prefer querying the fact directly.",
+   "definition": "Highest `value` the topic has ever had (MAX over every year), not the most recent one: for most topics the highest year is not the latest. Group by topic and geography (Somerville and Massachusetts rows share years). Renamed from latest_value_for_topic 2026-12-21 (ORDERS 2026-12-21-kpi-latest).",
+   "view": "somerville_kpis",
+   "table": "main_gold.fct_somerville_kpi",
+   "file": "semantics/views/somerville_kpis.view.yml",
+   "grain": "CityIndicator",
+   "topics": [
+    "city_context"
+   ]
+  },
+  {
+   "id": "somerville_kpis.latest_value_for_topic",
+   "name": "latest_value_for_topic",
+   "label": "value in the latest year",
+   "labelled": true,
+   "avoid": [
+    "value grouped by topic alone (Somerville and Massachusetts rows share a year: group by geography too)"
+   ],
+   "type": "custom",
+   "expr": "arg_max(value, year)",
+   "filters": [],
+   "definition": "Value in the most recent year the topic has. Group by topic AND geography: 21 of 25 topics carry a Massachusetts comparator row in the same years, and grouped by topic alone it returns either geography's value (for Median Rent Overtime it gave Massachusetts' 1,762 instead of Somerville's 2,517). Categorical topics (Age Group, Race & Ethnicity...) have several rows per year: query the fact with a category instead. Added 2026-12-21 (ORDERS 2026-12-21-kpi-latest).",
    "view": "somerville_kpis",
    "table": "main_gold.fct_somerville_kpi",
    "file": "semantics/views/somerville_kpis.view.yml",

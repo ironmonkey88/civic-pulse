@@ -53,6 +53,9 @@ measures:
   - id: happiness_survey.pct_top_two_box
     label: share answering 4 or 5
     avoid: [percent happy]
-  - id: somerville_kpis.latest_value_for_topic
+  - id: somerville_kpis.highest_value_for_topic
     label: highest value for the topic
-    avoid: ["latest value (it is the maximum, not the most recent year; fix ordered in ORDERS 2026-12-21-kpi-latest)"]
+    avoid: ["latest value (it is the maximum over all years, not the most recent year)"]
+  - id: somerville_kpis.latest_value_for_topic
+    label: value in the latest year
+    avoid: ["value grouped by topic alone (Somerville and Massachusetts rows share a year: group by geography too)"]

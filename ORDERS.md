@@ -318,7 +318,7 @@ they are still to do. What I could check:
 - Still to do as ubuntu after applying: reinstall `dashboard-refresh.service`, `sudo systemctl start
   dashboard-refresh.service`, and check `/admin/build/` signed in.
 
-## 2026-12-21-kpi-latest [OPEN] City indicators: a real "latest value" measure
+## 2026-12-21-kpi-latest [DONE in the patch 'kpi-latest: ...'; /metrics deploy waits for the box] City indicators: a real "latest value" measure
 Gordon 2026-12-21 ("Add a real latest-year measure"): `somerville_kpis.latest_value_for_topic` is `max(value)`, the highest
 value, not the most recent year's.
 1. In `semantics/views/somerville_kpis.view.yml`: rename it `highest_value_for_topic` (same expr, description says highest),
@@ -354,6 +354,20 @@ councilor (receipts, expenditures, balances by filing).
    contributor town/occupation, never by person (rule R6). Ask Gordon before any page shows a donor by name.
 4. Update model/ontology.yaml (kinds: Campaign committee, Contribution, Expenditure; Committee belongs to Councilor) and
    sources.csv (status loaded), run scripts/build_model.py --rosetta, commit.
+**Reply (Chief, on the app server, 2026-12-21):**
+- Done as ordered: `highest_value_for_topic` (max, renamed), `latest_value_for_topic` (`type: custom`,
+  `sql: "arg_max(value, year)"`, the same form as `pct_top_two_box`), the limitation and the overlay labels.
+  `build_model.py` passes (31 measures, 14 labelled). Stage 7's generator wrote `portal/metrics.html` with both
+  (31 measures across 14 views). Copying it to /var/www needs the box: the next `./run.sh` does it.
+- **Read the data first: this showed a trap the order didn't foresee.** 21 of 25 topics have a Massachusetts comparator
+  row in the same years as Somerville's, so "group by topic" gives either geography. The order's check query
+  (`order by year desc limit 1`) has the same problem. Grouped by topic only:
+  Median Rent Overtime gives 1,762 (MA) vs Somerville's 2,517, and Median Household Income gives 103,960 (MA) vs
+  132,572. Population (Somerville only) is right: 81,036 (2024), where the old max gave 103,908. Grouped by topic and
+  geography, all three match the latest row. So the description and the overlay say "group by topic and geography".
+- **For Gordon:** keep that, or make the measure Somerville-only
+  (`arg_max(value, year) filter (where geography = 'Somerville')`)? The second can't return the state's value by
+  mistake, but it hides the comparator.
 
 ## 2026-12-21-yb-assessor [DOING: built and tested off the box; waits for a session as ubuntu to apply and load] Assessor parcels: the commercial universe for the vacancy report
 Yu Bei order for step 1 of `2026-12-20-vacancy` (Universe), written by Chief on the app server 2026-12-21 from what the
