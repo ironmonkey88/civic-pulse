@@ -194,6 +194,10 @@ GitHub repo rename, server folder and remotes, and dropping Oxygen (next order).
 4. **Docs:** replace `oxygen-mvp` as the project's name across this repo (about 120 files; history files under docs/sessions,
    docs/log-archive and docs/prompts keep the old name, they are a record). The-Wong-Way has about 50 mentions: project file,
    handoffs, index; the frozen board and logs stay as written.
+**Progress 2026-12-21 12:09 ET:** steps 1-3 done. GitHub reports `ironmonkey88/civic-pulse`; on the box `~/civic-pulse` is the
+folder, `~/oxygen-mvp -> civic-pulse` the link, origin points at the new URL (Gordon ran it 17:03 UTC). Knowledge map deployed to
+`/var/www/somerville/admin/knowledge-map/` in the same command (returns 200, but `/admin/` is public: gating it is a Caddyfile
+change awaiting Gordon's yes). Left: the unit/path rewrite and removing the link, compose.yml, and step 4.
 **Done when:** the repo, the folder and every live unit use civic-pulse, the old name appears only in history files, and a full
 `./run.sh` plus `curl https://somerville.thewongway.co/` (200) pass after the move.
 
