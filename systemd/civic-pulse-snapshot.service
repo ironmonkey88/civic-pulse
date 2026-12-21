@@ -4,17 +4,17 @@ Description=Rebuild the read-only Civic Pulse snapshot for the MCP server
 # pipeline-refresh.service.d/), so it runs only after a green refresh. A failure
 # here leaves the previous snapshot serving and does not mark the refresh failed.
 # Never opens the production DuckDB: it file-copies it, then builds from the copy.
-# Warehouse lock (oxygen-mvp #92): shared, and it waits, so the copy is never
+# Warehouse lock (civic-pulse #92): shared, and it waits, so the copy is never
 # taken while a writer holds data/.warehouse.lock.
 After=pipeline-refresh.service
 
 [Service]
 Type=oneshot
 User=ubuntu
-WorkingDirectory=/home/ubuntu/oxygen-mvp
-ExecStart=/usr/bin/flock -s -w 1800 /home/ubuntu/oxygen-mvp/data/.warehouse.lock /home/ubuntu/oxygen-mvp/.venv/bin/python /home/ubuntu/oxygen-mvp/scripts/build_ro_snapshot.py
+WorkingDirectory=/home/ubuntu/civic-pulse
+ExecStart=/usr/bin/flock -s -w 1800 /home/ubuntu/civic-pulse/data/.warehouse.lock /home/ubuntu/civic-pulse/.venv/bin/python /home/ubuntu/civic-pulse/scripts/build_ro_snapshot.py
 Nice=10
 IOSchedulingClass=idle
-ExecStopPost=-/home/ubuntu/oxygen-mvp/scripts/hc_ping.sh CIVIC_PULSE_SNAPSHOT civic-pulse-snapshot.service
+ExecStopPost=-/home/ubuntu/civic-pulse/scripts/hc_ping.sh CIVIC_PULSE_SNAPSHOT civic-pulse-snapshot.service
 StandardOutput=journal
 StandardError=journal

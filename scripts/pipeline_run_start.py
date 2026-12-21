@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 import duckdb
 from ulid import ULID
 
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 
 DDL = """
 CREATE SCHEMA IF NOT EXISTS main_admin;
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS main_admin.fct_pipeline_run_raw (
 def _git_short() -> str:
     try:
         return subprocess.check_output(
-            ["git", "-C", "/home/ubuntu/oxygen-mvp", "rev-parse", "--short", "HEAD"],
+            ["git", "-C", "/home/ubuntu/civic-pulse", "rev-parse", "--short", "HEAD"],
             stderr=subprocess.DEVNULL,
         ).decode().strip()
     except Exception:

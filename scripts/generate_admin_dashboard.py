@@ -33,7 +33,7 @@ from pathlib import Path
 
 import duckdb
 
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 OXY_HEALTH_URL = "http://127.0.0.1:3000/api/health"
 DEPLOY_PATH = Path("/var/www/somerville/admin/index.html")
 

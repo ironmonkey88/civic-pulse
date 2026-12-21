@@ -36,7 +36,7 @@ from ulid import ULID
 
 SODA_BASE = "https://data.somervillema.gov/resource/jnde-mi6j.json"
 PAGE_SIZE = 5_000  # source ~749 rows; 1 page covers it
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 SOURCE_ENDPOINT = SODA_BASE
 
 ALL_COLUMNS = ",".join([

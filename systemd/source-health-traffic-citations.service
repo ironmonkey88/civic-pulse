@@ -7,15 +7,15 @@ Wants=network-online.target
 # Warehouse lock (2026-10-12): DuckDB allows one writer and no concurrent
 # readers in other processes, and the daily pipeline collided with the hourly
 # and 15-minute jobs on 6 of 90 days. Every job that opens
-# data/somerville.duckdb takes /home/ubuntu/oxygen-mvp/data/.warehouse.lock via flock: writers exclusive, readers
+# data/somerville.duckdb takes /home/ubuntu/civic-pulse/data/.warehouse.lock via flock: writers exclusive, readers
 # shared. Writes health rows: exclusive lock.
 # If the pipeline holds it, skip (exit 75, counted as success) and check again
 # next hour.
 SuccessExitStatus=75
 Type=oneshot
 User=ubuntu
-WorkingDirectory=/home/ubuntu/oxygen-mvp
+WorkingDirectory=/home/ubuntu/civic-pulse
 EnvironmentFile=/etc/environment
-ExecStart=/usr/bin/flock -x -n -E 75 /home/ubuntu/oxygen-mvp/data/.warehouse.lock /home/ubuntu/oxygen-mvp/.venv/bin/python /home/ubuntu/oxygen-mvp/scripts/source_health_check.py traffic-citations
+ExecStart=/usr/bin/flock -x -n -E 75 /home/ubuntu/civic-pulse/data/.warehouse.lock /home/ubuntu/civic-pulse/.venv/bin/python /home/ubuntu/civic-pulse/scripts/source_health_check.py traffic-citations
 StandardOutput=journal
 StandardError=journal

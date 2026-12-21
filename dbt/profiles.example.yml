@@ -17,7 +17,7 @@ somerville_311:
     dev:
       type: duckdb
       # Adjust this path for your environment. On EC2 it is
-      #   /home/ubuntu/oxygen-mvp/data/somerville.duckdb
+      #   /home/ubuntu/civic-pulse/data/somerville.duckdb
       # On a local clone it is typically <repo-root>/data/somerville.duckdb
-      path: /home/ubuntu/oxygen-mvp/data/somerville.duckdb
+      path: /home/ubuntu/civic-pulse/data/somerville.duckdb
       threads: 4

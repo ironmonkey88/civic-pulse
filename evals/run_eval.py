@@ -217,7 +217,7 @@ def main() -> int:
     args = ap.parse_args()
 
     project = Path(args.project).expanduser()
-    if project.resolve() == (Path.home() / "oxygen-mvp").resolve():
+    if project.resolve() == (Path.home() / "civic-pulse").resolve():
         sys.exit("refusing to run against the production checkout; use the eval copy")
     cfg = load_yaml(EVAL_DIR / "models.yaml")
     questions = load_yaml(EVAL_DIR / "questions.yaml")["questions"]

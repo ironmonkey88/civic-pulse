@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 import duckdb
 
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 
 
 def main() -> None:

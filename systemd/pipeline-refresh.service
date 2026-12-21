@@ -12,19 +12,19 @@ Wants=network-online.target
 # Warehouse lock (2026-10-12): DuckDB allows one writer and no concurrent
 # readers in other processes, and the daily pipeline collided with the hourly
 # and 15-minute jobs on 6 of 90 days. Every job that opens
-# data/somerville.duckdb takes /home/ubuntu/oxygen-mvp/data/.warehouse.lock via flock: writers exclusive, readers
+# data/somerville.duckdb takes /home/ubuntu/civic-pulse/data/.warehouse.lock via flock: writers exclusive, readers
 # shared. The pipeline waits up to 30 min for
 # a short job holding the lock.
 Type=oneshot
 User=ubuntu
-WorkingDirectory=/home/ubuntu/oxygen-mvp
+WorkingDirectory=/home/ubuntu/civic-pulse
 EnvironmentFile=/etc/environment
 # Plan 53: fast-forward to origin/main first (same lock). A failed
 # fast-forward leaves the tree alone and is reported, not fatal ("-").
-ExecStartPre=-/usr/bin/flock -x -w 1800 /home/ubuntu/oxygen-mvp/data/.warehouse.lock /home/ubuntu/oxygen-mvp/scripts/deploy_from_git.sh
-ExecStart=/usr/bin/flock -x -w 1800 /home/ubuntu/oxygen-mvp/data/.warehouse.lock /home/ubuntu/oxygen-mvp/run.sh daily
+ExecStartPre=-/usr/bin/flock -x -w 1800 /home/ubuntu/civic-pulse/data/.warehouse.lock /home/ubuntu/civic-pulse/scripts/deploy_from_git.sh
+ExecStart=/usr/bin/flock -x -w 1800 /home/ubuntu/civic-pulse/data/.warehouse.lock /home/ubuntu/civic-pulse/run.sh daily
 # run.sh exits 0 on success and on partial (failing tests, data loaded), so
 # OnSuccess= jobs still run; the status files make a partial run alert.
-ExecStopPost=-/home/ubuntu/oxygen-mvp/scripts/hc_ping.sh PIPELINE_REFRESH pipeline-refresh.service /home/ubuntu/oxygen-mvp/data/deploy_status.txt /home/ubuntu/oxygen-mvp/data/run_status.txt
+ExecStopPost=-/home/ubuntu/civic-pulse/scripts/hc_ping.sh PIPELINE_REFRESH pipeline-refresh.service /home/ubuntu/civic-pulse/data/deploy_status.txt /home/ubuntu/civic-pulse/data/run_status.txt
 StandardOutput=journal
 StandardError=journal

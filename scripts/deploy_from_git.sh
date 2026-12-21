@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring ~/oxygen-mvp to origin/main before the daily pipeline (Plan 53).
+# Bring ~/civic-pulse to origin/main before the daily pipeline (Plan 53).
 # pipeline-refresh.service runs this as ExecStartPre=, under the exclusive
 # warehouse lock. Fast-forward only: if main cannot be fast-forwarded (a local
 # edit, diverged history, an untracked file in the way) the tree is left alone,
@@ -10,7 +10,7 @@
 # the status says so and someone runs `sudo systemd/install.sh` after reading
 # the diff.
 set -uo pipefail
-repo=/home/ubuntu/oxygen-mvp
+repo=/home/ubuntu/civic-pulse
 status="$repo/data/deploy_status.txt"
 cd "$repo" || exit 1
 before=$(git rev-parse --short HEAD)

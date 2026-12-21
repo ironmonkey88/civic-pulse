@@ -26,7 +26,7 @@ from typing import Optional
 import duckdb
 from ulid import ULID
 
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 PROFILED_SCHEMAS = ["main_bronze", "main_gold"]
 TOP_N_VALUES = 5
 

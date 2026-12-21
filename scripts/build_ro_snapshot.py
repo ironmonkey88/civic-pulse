@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 
 import duckdb
 
-SRC = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+SRC = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 OUT = "/srv/civic-pulse/somerville_ro.duckdb"
 SCHEMA = "main_gold"
 COPY_ATTEMPTS = 10

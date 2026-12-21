@@ -41,7 +41,7 @@ import dlt
 import psycopg2
 from ulid import ULID
 
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 PG_URL = "postgresql://postgres:postgres@localhost:15432/oxy"
 SOURCE_ENDPOINT = "postgresql://localhost:15432/oxy:public.messages+threads"
 

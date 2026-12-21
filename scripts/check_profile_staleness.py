@@ -22,7 +22,7 @@ import sys
 
 import duckdb
 
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 TRACKED_SCHEMAS = ["main_bronze", "main_gold"]
 ROW_COUNT_THRESHOLD = 0.10
 

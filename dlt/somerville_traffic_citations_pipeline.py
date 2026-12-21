@@ -44,7 +44,7 @@ from ulid import ULID
 
 SODA_BASE = "https://data.somervillema.gov/resource/3mqx-eye9.json"
 PAGE_SIZE = 50_000  # source ~67K rows; 2 pages cover it
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 SOURCE_ENDPOINT = SODA_BASE
 
 # Source columns observed via SODA metadata 2026-05-14.

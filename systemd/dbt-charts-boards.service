@@ -8,10 +8,10 @@ Description=Render dbt Charts boards (charts/*.yml) to the portal at /boards/
 [Service]
 Type=oneshot
 User=ubuntu
-WorkingDirectory=/home/ubuntu/oxygen-mvp
-ExecStart=/usr/bin/flock -s -w 3600 /home/ubuntu/oxygen-mvp/data/.warehouse.lock /home/ubuntu/oxygen-mvp/scripts/render_boards.sh
+WorkingDirectory=/home/ubuntu/civic-pulse
+ExecStart=/usr/bin/flock -s -w 3600 /home/ubuntu/civic-pulse/data/.warehouse.lock /home/ubuntu/civic-pulse/scripts/render_boards.sh
 Nice=10
 IOSchedulingClass=idle
-ExecStopPost=-/home/ubuntu/oxygen-mvp/scripts/hc_ping.sh DBT_CHARTS_BOARDS dbt-charts-boards.service
+ExecStopPost=-/home/ubuntu/civic-pulse/scripts/hc_ping.sh DBT_CHARTS_BOARDS dbt-charts-boards.service
 StandardOutput=journal
 StandardError=journal

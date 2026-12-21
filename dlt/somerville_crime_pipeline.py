@@ -38,7 +38,7 @@ from ulid import ULID
 
 SODA_BASE = "https://data.somervillema.gov/resource/aghs-hqvg.json"
 PAGE_SIZE = 50_000  # source is ~22K total; 1 page covers it but the loop is safe
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 SOURCE_ENDPOINT = SODA_BASE
 
 # Source columns observed on 2026-05-13 via SODA probe.

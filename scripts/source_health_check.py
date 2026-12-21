@@ -37,7 +37,7 @@ import duckdb
 import requests
 from ulid import ULID
 
-DUCKDB_PATH = "/home/ubuntu/oxygen-mvp/data/somerville.duckdb"
+DUCKDB_PATH = "/home/ubuntu/civic-pulse/data/somerville.duckdb"
 
 # Per-dataset config. The Socrata 4x4 ID + a per-dataset staleness
 # threshold in hours. Datasets that are documented-static (wards) or
