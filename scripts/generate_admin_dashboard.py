@@ -467,7 +467,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <code>scripts/generate_admin_dashboard.py</code>. See design doc
     <code>docs/dba-dashboard-design-2026-05-17.md</code>.
   </footer>
-</body>
+<script src="/_admin/link.js" defer></script></body>
 </html>
 """
 

@@ -85,5 +85,5 @@ Promise.all([get('sources.csv'),get('products.csv'),get('pairs.csv')]).then(([S,
  E.forEach(e=>{const tr=t.insertRow();[sName[e.source_id],pName[e.product_id],e.role].forEach(v=>tr.insertCell().textContent=v)});
 });
 </script>
-</body>
+<script src="/_admin/link.js" defer></script></body>
 </html>

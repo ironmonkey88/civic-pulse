@@ -292,7 +292,7 @@ HTML = """<!doctype html>
   </main>
 
   <footer>generated {generated_at}</footer>
-</body>
+<script src="/_admin/link.js" defer></script></body>
 </html>
 """
 

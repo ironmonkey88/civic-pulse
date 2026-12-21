@@ -477,7 +477,7 @@ def _wrap(body_inner: str) -> str:
   {nav_html(active="about")}
 
   {body_inner}
-</body>
+<script src="/_admin/link.js" defer></script></body>
 </html>
 """
 

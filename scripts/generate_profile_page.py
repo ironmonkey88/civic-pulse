@@ -357,7 +357,7 @@ HTML_TEMPLATE = """<!doctype html>
   <main>
     {body}
   </main>
-</body>
+<script src="/_admin/link.js" defer></script></body>
 </html>
 """
 

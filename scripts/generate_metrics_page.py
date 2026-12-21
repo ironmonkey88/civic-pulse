@@ -217,7 +217,7 @@ def render(views: list[dict]) -> str:
   <main>
     {body}
   </main>
-</body>
+<script src="/_admin/link.js" defer></script></body>
 </html>
 """
 
