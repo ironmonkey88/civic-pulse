@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T20:37:27+00:00",
+ "generated_at": "2026-12-21T20:37:39+00:00",
  "version": 1,
  "updated": "2026-12-21",
  "entity_of_interest": "The city of Somerville as residents and their elected officials experience it: what people ask the city for, what happens on their streets, what gets built, how they feel about living here, and what their councilors decide. The model serves one question first: what is happening in my ward, and is it getting better or worse? Its first reader is Ward councilor Ben Wheeler (outcome: Gordon is his personal analyst); then residents, other councilors and the mayor's office. [GORDON 2026-11-21]",
@@ -1214,10 +1214,7 @@
    "label": "highest value for the topic",
    "labelled": true,
    "avoid": [
-    "latest value (it is the maximum",
-    {
-     "not the most recent year; fix ordered": "ORDERS 2026-12-21-kpi-latest)"
-    }
+    "latest value (it is the maximum, not the most recent year; fix ordered in ORDERS 2026-12-21-kpi-latest)"
    ],
    "type": "max",
    "expr": "value",

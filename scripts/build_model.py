@@ -147,6 +147,10 @@ def main():
                 "grain": o.get("grain") or view_kind.get(vn),
                 "topics": view_topics.get(vn, []),
             })
+    for x in measures:
+        for a in x["avoid"]:
+            if not isinstance(a, str):
+                errors.append(f"model/semantics.yaml {x['id']}: an avoid entry is not plain text (quote it if it has ': ')")
     for mid in overlay:
         errors.append(f"model/semantics.yaml names measure {mid}, which no view defines")
     labels = {}
